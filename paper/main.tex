@@ -43,14 +43,14 @@
 
 \begin{abstract}
 We resolve negatively Conjecture~3.22 of Madiman, Melbourne, and Xu (2017, IMA Vol.~161; arXiv:1604.04225), which conjectured that for every $\kappa \in [-\infty, 1/d]$, every centrally symmetric $\kappa$-concave random vector $X$ in $\R^d$, and every R\'enyi order $p \in [1, \infty]$, the homogeneous functional $M_p^X(v) = N_p^{1/2}(\langle v, X \rangle) = \exp(h_p(\langle v, X \rangle))$ defines a norm on $\R^d$ whenever it is finite everywhere.
-We construct an explicit closed-form family of centrally symmetric $\kappa$-concave probability densities on $\R^d$ for every dimension $d \ge 2$ and every $\kappa \in [-\infty, 0)$ whose marginal R\'enyi entropies $h_p(\langle v, X \rangle)$ are finite for every $v \in \R^d \setminus \{0\}$ and every $p \in [1, \infty]$, yet whose norm functional $M_p^X$ fails the triangle inequality for every $p \in [1, \infty)$ across the entire range $\kappa \in [-\infty, -1)$ (and for Shannon entropy $p = 1$, strictly past the finite-variance threshold $\kappa = -1$ down to at least $\kappa = -8/9$).
+We construct an explicit closed-form family of centrally symmetric $\kappa$-concave probability densities on $\R^d$ for every dimension $d \ge 2$ and every $\kappa \in [-\infty, 0)$ whose marginal R\'enyi entropies $h_p(\langle v, X \rangle)$ are finite for every $v \in \R^d \setminus \{0\}$ and every $p \in [1, \infty]$, yet whose norm functional $M_p^X$ fails the triangle inequality for every $p \in [1, \infty)$ across the entire range $\kappa \in [-\infty, -1)$ (and for Shannon entropy $p = 1$, across $\kappa \in [-\infty, -8/9]$, strictly past the finite-variance threshold $\kappa = -1$).
 More precisely:
 (i) for all $d \ge 2$, all $p \in (1, \infty)$, and all $\kappa \in (-\infty, -1)$ with $\alpha = 1 - 1/\kappa \in (1, 2)$, we establish the exact small-$t$ expansion $M_p^X(e_1 + t e_2) = 2 + \frac{2 J_p(\alpha)}{p - 1} t - \frac{p}{(p - 1) 2^{\alpha - 1}(\alpha - 1)} t^\alpha + O(t^{\min(2, p\alpha)})$, yielding strict non-convexity and an explicit symmetric $\kappa$-concave triangle-inequality violation $M_p(\widetilde U + \widetilde V) > M_p(\widetilde U) + M_p(\widetilde V)$;
-(ii) at $p = 1$ (Shannon entropy), the singularity sharpens to $- \frac{\alpha}{2^{\alpha - 1}(\alpha - 1)} t^\alpha \log(1/t)$ for all $\alpha \in (1, 2]$, persisting at $\kappa = -1$ and strictly into the finite-variance regime at $\kappa = -8/9$ ($\E[W^2] = 128/9 < \infty$);
+(ii) at $p = 1$ (Shannon entropy), the local singularity sharpens to $- \frac{\alpha}{2^{\alpha - 1}(\alpha - 1)} t^\alpha \log(1/t)$ for all $\alpha \in (1, 2]$ ($\kappa \in (-\infty, -1]$); moreover, although local curvature at $t = 0$ turns positive for $\alpha > 2$, a certified finite-$t$ violation at $\kappa = -8/9$ ($\E[W^2] = 128/9 < \infty$, $t = 1/100$) proves that finite variance does not restore the Shannon norm property;
 (iii) at the convex-measure endpoint $\kappa = -\infty$, $M_p^X$ fails even local Lipschitz continuity at $e_1$ for every $p \in [1, \infty)$, while simultaneously achieving exact equality in Busemann's theorem at $p = \infty$; at $p = 2$, we obtain an elementary closed-form formula for $M_2^X(e_1 + c e_2)$ at $\kappa = -\infty$ and a pure-rational counterexample at $\kappa = -2$ with zero transcendental functions;
-(iv) for sub-Shannon orders $p \in (0, 1)$, every $\kappa \in [-\infty, 0)$ admits $p \in (-\kappa/(1 - 2\kappa), -\kappa/(1 - \kappa))$ where $M_p^X$ is finite everywhere yet fails every quasi-norm exponent $\theta \in (p(1 - 1/\kappa), 1]$.
-Complementing the refutation, we prove two sharp positive theorems explaining the exact boundaries of the phase diagram: a universal $\kappa$-concave quasi-norm inequality $M_p^X(u + v) \le K(p, \kappa)(M_p^X(u) + M_p^X(v))$ for all $d \ge 2$, $\kappa \in (-\infty, 0)$, and $p \in [1, \infty]$ with explicit $K(1, \kappa) = e^{1 - \kappa}$ and $K(p, \kappa) = (p - (p - 1)\kappa)^{1/(p - 1)}$, and a complete proof of Conjecture~3.22 at the geometric endpoint $\kappa = 1/2$ for all centrally symmetric convex bodies in $\R^2$ and all $p \in [1, \infty]$.
-All quantitative certificates are independently verified by an AST-(0,0,0) zero-float exact-$\Q$ interval verifier, 50-digit arithmetic, adversarial tests, and a constructive Init-only Lean~4.36.0 formalization.
+(iv) outside the $p \ge 1$ range of Conjecture~3.22, for sub-Shannon orders $p \in (0, 1)$, every $\kappa \in [-\infty, 0)$ admits $p \in (-\kappa/(1 - 2\kappa), -\kappa/(1 - \kappa))$ where $M_p^X$ is finite everywhere yet fails every quasi-norm exponent $\theta \in (p(1 - 1/\kappa), 1]$.
+Complementing the refutation, we establish two positive structural theorems delineating the boundaries of the phase diagram: an explicit $\kappa$-concave quasi-norm inequality $M_p^X(u + v) \le K(p, \kappa)(M_p^X(u) + M_p^X(v))$ for all $d \ge 2$, $\kappa \in (-\infty, 0)$, and $p \in [1, \infty]$ with $K(1, \kappa) = e^{1 - \kappa}$ and $K(p, \kappa) = (p - (p - 1)\kappa)^{1/(p - 1)}$, and a complete proof of Conjecture~3.22 at the geometric endpoint $\kappa = 1/2$ for all origin-symmetric convex bodies in $\R^2$ and all $p \in [1, \infty]$ via an exact curvature identity on the $GL_2(\R)$-invariant class of smooth strictly convex bodies.
+All quantitative witnesses, rational threshold brackets, and finite algebraic cores are independently checked by an AST-(0,0,0) zero-float exact-$\Q$ interval verifier, 50-digit arithmetic, adversarial tests, and a constructive Init-only Lean~4.36.0 formalization of the rational and algebraic certificates.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -96,10 +96,10 @@ M_p(U + V) \le M_p(U) + M_p(V)
 \emph{whenever all these quantities are finite. Equivalently, when $X$ is a centrally symmetric $\kappa$-concave random vector in $\R^d$, for any $p \in [1, \infty]$, the functional $M_p^X(v) = N_p^{1/2}(\langle v, X \rangle)$ defines a norm on $\R^d$ whenever it is finite everywhere.}
 \medskip
 
-As noted in~\cite[p.~28]{MMX2017}, Jiange Li verified Conjecture~3.22 at $p = 0$ (arbitrary $\kappa$) and at $p = 2, \kappa = 0$ (log-concave vectors), while Madiman, Melbourne, and Xu proved $p = \infty$ for all $\kappa \in [-\infty, 1/d]$ and sub-unit exponents $\alpha_p \in (0, 1)$ for $\kappa = 0$.
-Whether Conjecture~3.22 holds for negative concavity parameters $\kappa \in [-\infty, 0)$ and finite R\'enyi orders $p \in [1, \infty)$ has remained open.
+As noted in~\cite[p.~28]{MMX2017}, Jiange Li verified Conjecture~3.22 at $p = 0$ (arbitrary $\kappa$) and at $p = 2, \kappa = 0$ (log-concave vectors), while Madiman, Melbourne, and Xu proved $p = \infty$ for all $\kappa \in [-\infty, 1/d]$ and sub-unit exponents $\alpha_p \in (0, 1)$ for $\kappa = 0$, building on sharp one-dimensional R\'enyi entropy comparisons for log-concave densities (see Fradelizi, Madiman, and Wang~\cite{FMW2016}).
+Whether Conjecture~3.22 holds for negative concavity parameters $\kappa \in [-\infty, 0)$ and finite R\'enyi orders $p \in [1, \infty)$, as well as for general $p \in [1, \infty)$ on symmetric convex bodies ($\kappa = 1/d$), has remained open.
 
-In this paper we completely refute Conjecture~3.22 in every dimension $d \ge 2$ and for every finite R\'enyi order $p \in [1, \infty)$, uncover the exact singular mechanism governing the breakdown of convexity, and establish the sharp complementary positive theorems that complete the phase diagram across $(d, \kappa, p)$.
+In this paper we refute Conjecture~3.22 in every dimension $d \ge 2$ and for every finite R\'enyi order $p \in [1, \infty)$ across the negative-concavity regime $\kappa \in [-\infty, -1)$ (and down to $\kappa = -8/9$ for Shannon entropy $p = 1$), identify the exact singular mechanism governing the breakdown of convexity, and prove complementary positive theorems at $\kappa \in (-\infty, 0)$ (universal quasi-norm bound) and at the planar convex-body endpoint $\kappa = 1/2$ (full norm validity for all $p \in [1, \infty]$).
 
 \subsection{The Universal Counterexample Family}
 
@@ -131,8 +131,8 @@ and for $p = 1$ and $\alpha > 1$, let $J_1(\alpha) := \int_0^\infty H_b(\Fbar_\a
 
 \subsection{Main Theorems}
 
-\begin{theorem}[Global Refutation of Conjecture~3.22 for All $d \ge 2$, All $p \in [1, \infty)$, and All $\kappa \in [-\infty, -1)$]\label{thm:main-refutation}
-Let $d \ge 2$, $p \in [1, \infty)$, and $\kappa \in [-\infty, -1)$ (so $\alpha = 1 - 1/\kappa \in [1, 2)$), and let $X \sim f_{d, \kappa}$ be the centrally symmetric $\kappa$-concave random vector in~\eqref{eq:family-density}. Then $M_p^X(v) \in (0, \infty)$ for all $v \in \R^d \setminus \{0\}$, yet $M_p^X$ is not a norm on $\R^d$. Specifically, as $t \to 0^+$:
+\begin{theorem}[Global Refutation of Conjecture~3.22 for All $d \ge 2$, All $p \in [1, \infty)$, and All $\kappa \in (-\infty, -1)$]\label{thm:main-refutation}
+Let $d \ge 2$, $p \in [1, \infty)$, and $\kappa \in (-\infty, -1)$ (or $\kappa = -1$ when $p = 1$), so that $\alpha = 1 - 1/\kappa \in (1, 2]$; let $X \sim f_{d, \kappa}$ be the centrally symmetric $\kappa$-concave random vector in~\eqref{eq:family-density}. Then $M_p^X(v) \in (0, \infty)$ for all $v \in \R^d \setminus \{0\}$, yet $M_p^X$ is not a norm on $\R^d$. Specifically, as $t \to 0^+$:
 \begin{enumerate}
 \item[(a)] For every $p \in (1, \infty)$ and every $\kappa \in (-\infty, -1)$ ($\alpha \in (1, 2)$),
 \begin{equation}\label{eq:asymp-p-gt-1}
@@ -187,23 +187,23 @@ M_2(\widetilde U + \widetilde V) - M_2(\widetilde U) - M_2(\widetilde V)
 \begin{equation}\label{eq:R2-rational}
 R_2(\gamma) = \frac{3 - \gamma}{2(1 - \gamma)(4 - \gamma^2)},
 \end{equation}
-which exceeds $1$ if and only if $2\gamma^3 - 2\gamma^2 - 7\gamma + 5 < 0$, i.e.\ $\gamma > \gamma_*(2) \in (0.67196, 0.67197)$ ($\kappa < \kappa_*(2) \approx -2.04846$). At $\kappa = -1$ ($\alpha = 2$), $\mathcal{M}_{2, 2}''(0^+) = 7/9 > 0$, showing that $\kappa = -1$ is the exact non-convexity phase transition of the product family~\eqref{eq:family-density} for $p = 2$.
+which exceeds $1$ if and only if $2\gamma^3 - 2\gamma^2 - 7\gamma + 5 < 0$, i.e.\ $\gamma > \gamma_*(2) \in (0.67196, 0.67197)$ ($\kappa < \kappa_*(2) \approx -2.04846$). At $\kappa = -1$ ($\alpha = 2$), $\mathcal{M}_{2, 2}''(0^+) = 7/9 > 0$, showing that the local $t \to 0^+$ concavity of $\mathcal{M}_{2, \alpha}$ at $e_1$ transitions to strict local convexity at $\kappa = -1$.
 \end{enumerate}
 \end{theorem}
 
-For Shannon entropy ($p = 1$), the non-convexity actually penetrates strictly past the finite-variance boundary $\kappa = -1$, while for sub-Shannon orders $p \in (0, 1)$, Conjecture~3.22 and every quasi-norm exponent $\theta \in (p\alpha, 1]$ break down at \emph{every} negative $\kappa < 0$.
+For Shannon entropy ($p = 1$), global non-convexity penetrates strictly past the finite-variance boundary $\kappa = -1$ via a finite-$t$ mechanism even after local curvature at $t = 0$ turns positive. Outside the $p \ge 1$ scope of Conjecture~3.22, for sub-Shannon orders $p \in (0, 1)$, subadditivity and every quasi-norm exponent $\theta \in (p\alpha, 1]$ break down at \emph{every} negative $\kappa < 0$.
 
-\begin{theorem}[Finite-Variance Shannon Refutation and Sub-Shannon Quasi-Norm Breakdown at Every $\kappa < 0$]\label{thm:fv-and-subshannon}
+\begin{theorem}[Finite-Variance Shannon Refutation and Sub-Shannon Breakdown at Every $\kappa < 0$]\label{thm:fv-and-subshannon}
 Let $d \ge 2$ and $X \sim f_{d, \kappa}$ be given by~\eqref{eq:family-density}.
 \begin{enumerate}
-\item[(a)] \textbf{Finite-variance Shannon refutation.} At $\kappa = -8/9 > -1$ ($\alpha = 17/8$, $\beta_2 = 25/8$), every marginal of $X \sim f_{d, -8/9}$ has finite variance (in particular $\E[W^2] = 128/9 < \infty$), yet for $t = 1/100$ the centrally symmetric $(-8/9)$-concave pair $(\widetilde U, \widetilde V) = (U, U + \frac{1}{50} W)$ strictly violates~\eqref{eq:mmx-conj} at $p = 1$:
+\item[(a)] \textbf{Finite-variance Shannon refutation.} At $\kappa = -8/9 > -1$ ($\alpha = 17/8$, $\beta_2 = 25/8$), every marginal of $X \sim f_{d, -8/9}$ has finite variance (in particular $\E[W^2] = 128/9 < \infty$). Although $t^{17/8}\log(1/t) = o(t^2)$ so the local expansion near $t = 0$ is governed by the smooth convex term, at the finite scale $t = 1/100$ the centrally symmetric $(-8/9)$-concave pair $(\widetilde U, \widetilde V) = (U, U + \frac{1}{50} W)$ strictly violates~\eqref{eq:mmx-conj} at $p = 1$:
 \begin{equation}\label{eq:fv-shannon}
 M_1(\widetilde U + \widetilde V) - M_1(\widetilde U) - M_1(\widetilde V)
 = 2 \mathcal{M}_{1, 17/8}\Bigl(\frac{1}{100}\Bigr) - 2 - \mathcal{M}_{1, 17/8}\Bigl(\frac{1}{50}\Bigr)
 \in [2.31, 2.97] \times 10^{-5}.
 \end{equation}
 By monotonicity of Borell's hierarchy ($\kappa_1$-concavity implies $\kappa_2$-concavity for all $\kappa_2 \le \kappa_1$), $X \sim f_{d, -8/9}$ yields a finite-variance Shannon counterexample in $\R^d$ for every $\kappa \in [-\infty, -8/9]$ and every $d \ge 2$.
-\item[(b)] \textbf{Universal sub-Shannon quasi-norm breakdown.} Fix any $\kappa \in [-\infty, 0)$ (arbitrarily close to log-concavity $\kappa = 0^-$) and set $\alpha = 1 - 1/\kappa \in [1, \infty)$. For every R\'enyi order
+\item[(b)] \textbf{Universal sub-Shannon quasi-norm breakdown (extension to $p \in (0, 1)$).} Fix any $\kappa \in [-\infty, 0)$ (arbitrarily close to log-concavity $\kappa = 0^-$) and set $\alpha = 1 - 1/\kappa \in [1, \infty)$. For every R\'enyi order
 \begin{equation}\label{eq:subshannon-window}
 p \in \Bigl(\frac{1}{\alpha + 1},\; \frac{1}{\alpha}\Bigr)
 = \Bigl(\frac{-\kappa}{1 - 2\kappa},\; \frac{-\kappa}{1 - \kappa}\Bigr) \subset (0, 1),
@@ -258,7 +258,7 @@ $\kappa \in [-\infty, 1/d]$, $p = 0$ & Holds & Support-width subadditivity & Li 
 $\kappa = -\infty$, $p \in [1, \infty)$ & \textbf{Refuted} & Non-Lipschitz $t\log(1/t)$ / $t\log^2(1/t)$ & Thm.~\ref{thm:endpoint-and-exact}(a,b) \\
 $\kappa \in (-\infty, -1)$, $p \in [1, \infty)$ & \textbf{Refuted} & Exact $-c t^\alpha$ / $-c t^\alpha\log(1/t)$ & Thm.~\ref{thm:main-refutation} \\
 $\kappa \in [-1, -8/9]$, $p = 1$ & \textbf{Refuted} & Finite-variance witness ($\kappa = -8/9$) & Thm.~\ref{thm:fv-and-subshannon}(a) \\
-$\kappa < 0$, $p \in (\frac{-\kappa}{1-2\kappa}, \frac{-\kappa}{1-\kappa})$ & \textbf{Refuted} & Sublinear $t^{p\alpha}$; fails $\theta > p\alpha$ & Thm.~\ref{thm:fv-and-subshannon}(b) \\
+$\kappa < 0$, $p \in (\frac{-\kappa}{1-2\kappa}, \frac{-\kappa}{1-\kappa})$ & Fails ($p < 1$) & Sublinear $t^{p\alpha}$; fails $\theta > p\alpha$ & Thm.~\ref{thm:fv-and-subshannon}(b) \\
 $\kappa \in (-\infty, 0)$, $p \in [1, \infty]$ & Quasi-norm & $M_p^X(u+v) \le K(p,\kappa)(M_p^X(u) + M_p^X(v))$ & Thm.~\ref{thm:quasinorm} \\
 $\kappa = 0$, $p = 2$ & Holds & Log-concave self-difference & Li (in~\cite{MMX2017}) \\
 $\kappa = 1/2$ ($d = 2$), $p \in [1, \infty]$ & \textbf{Holds} & Exact $\frac{1}{3} + \frac{2}{3} = 1$ curvature identity & Thm.~\ref{thm:2d-convex} \\
@@ -302,7 +302,7 @@ By Borell's characterization~\cite[Theorem~3.2]{Borell1975}, the probability mea
 (iii) Let $v = (v_1, v') \in \R \times \R^{d-1}$ be nonzero. By homogeneity, assume $\|v\|_\infty = 1$.
 If $v' = 0$, then $\langle v, X \rangle = \pm U \sim \Unif[-1, 1]$, so $M_p^X(v) = 2 \in (0, \infty)$ for all $p \in (0, \infty]$.
 If $v' \neq 0$, write $Y = \langle v', (X_2, \dots, X_d) \rangle$. Since $X_1$ and $(X_2, \dots, X_d)$ are independent, the density $g_v$ of $\langle v, X \rangle = v_1 U + Y$ is a convolution of $v_1 U$ with $Y$ (or just $g_Y$ if $v_1 = 0$).
-Every one-dimensional linear projection $Y$ of the density $c(1 + \sum_{j=2}^d |x_j|)^{-\beta_d}$ is bounded (since $Y$ is symmetric unimodal and continuous at $0$ by Borell's theorem, as $s_d > -1/(d-1)$ for the $(d-1)$-dimensional factor).
+Every one-dimensional linear projection $Y$ of the density $c(1 + \sum_{j=2}^d |x_j|)^{-\beta_d}$ is centrally symmetric and $\kappa$-concave on $\R$, hence $s_1$-concave with $s_1 = \kappa/(1 - \kappa) = -1/(\alpha + 1) \in (-1, 0)$. In particular, $g_Y$ is even, non-increasing on $(0, \infty)$, and $g_Y(x)^{-1/(\alpha+1)}$ is convex on $(0, \infty)$. Thus $g_Y$ must be bounded near $0$: if $g_Y(0^+) = \infty$, then $g_Y(x)^{-1/(\alpha+1)} \to 0$ as $x \to 0^+$, so convexity on $[0, 1]$ would give $g_Y(x)^{-1/(\alpha+1)} \le x g_Y(1)^{-1/(\alpha+1)}$, forcing $g_Y(x) \ge g_Y(1) x^{-(\alpha+1)} \notin L^1(0, 1)$ since $\alpha + 1 \ge 2$, a contradiction.
 Moreover, for any $R > 0$,
 \[
 \mathbb{P}(|Y| > R) \le \mathbb{P}\Bigl(\sum_{j=2}^{d} |X_j| > \frac{R}{\|v'\|_\infty}\Bigr)
@@ -506,7 +506,6 @@ H_\alpha(t) = J_1(\alpha) t - \frac{\alpha}{2^\alpha (\alpha - 1)} t^\alpha \log
 \]
 Exponentiating $\mathcal{M}_{1, \alpha}(t) = 2 \exp(H_\alpha(t))$ and noting that for $\alpha \in (1, 2]$ the quadratic term $J_1(\alpha)^2 t^2$ is $O(t^\alpha)$ (even at the critical point $\alpha = 2$, where $t^2 \ll t^2 \log(1/t)$!) establishes~\eqref{eq:asymp-p-eq-1}.
 Substituting~\eqref{eq:asymp-p-eq-1} into $2 \mathcal{M}_{1, \alpha}(t) - 2 - \mathcal{M}_{1, \alpha}(2t)$ cancels the constant and $O(t)$ terms and yields~\eqref{eq:deficit-p-eq-1}, which is strictly positive for all sufficiently small $t > 0$ since $2^\alpha - 2 > 0$.
-Finally, at the endpoint $\kappa = -\infty$ ($\alpha = 1$), Theorem~\ref{thm:endpoint-and-exact}(a) below establishes super-linear growth $\mathcal{M}_{p, 1}(t) - 2 \gg t$ as $t \to 0^+$ for every $p \in [1, \infty)$, which directly yields $M_p(U + t W) > M_p(U) + t M_p(W)$ for all sufficiently small $t > 0$.
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:endpoint-and-exact}: Endpoint Non-Lipschitz Behavior and Exact Witnesses}
@@ -536,7 +535,7 @@ t \int_0^{1/t} \phi(\Fbar_1(y))\, dy
 \]
 On $x \in [2, \infty)$, $v_t(x) = \frac{t}{(t + x - 1)(t + x + 1)} \le \frac{t}{(x - 1)^2}$, so $\int_2^\infty \phi(v_t(x))\, dx = O(t \log(1/t))$.
 Combining these estimates gives $H_1(t) = \frac{1}{4} t (\log(1/t))^2 + O(t \log(1/t))$, and $\mathcal{M}_{1, 1}(t) = 2 \exp(H_1(t))$ yields~\eqref{eq:lip-fail-1}.
-Since $\lim_{t \to 0^+} (\mathcal{M}_{p, 1}(t) - \mathcal{M}_{p, 1}(0)) / t = +\infty$ for every $p \in [1, \infty)$, $M_p^X$ is not locally Lipschitz at $e_1$.
+Since $\lim_{t \to 0^+} (\mathcal{M}_{p, 1}(t) - \mathcal{M}_{p, 1}(0)) / t = +\infty$ for every $p \in [1, \infty)$, $M_p^X$ is not locally Lipschitz at $e_1$; moreover, $\mathcal{M}_{p, 1}(t) > 2 + t M_p(W) = M_p(U) + M_p(t W)$ for all sufficiently small $t > 0$, directly refuting~\eqref{eq:mmx-conj} at $\kappa = -\infty$ for all $p \in [1, \infty)$ and all $d \ge 2$.
 
 For $p = \infty$ at $\alpha = 1$, Lemma~\ref{lem:conv-density} shows that $g_c$ is even and strictly decreasing on $[0, \infty)$, so its maximum is attained at $x = 0$:
 \[
@@ -720,6 +719,9 @@ M_\infty(Y) \le M_p(Y) \le K(p, \kappa)\, M_\infty(Y),
 where $K(p, \kappa)$ is given by~\eqref{eq:K-const}, with equality attained by the symmetric Pareto density $g_{\beta_1}(x) = \frac{\beta_1 - 1}{2}(1 + |x|)^{-\beta_1}$, $\beta_1 = 1 - 1/\kappa > 1$.
 \end{lemma}
 
+This extends the sharp log-concave comparison ($\kappa = 0$, $K(1, 0) = e$ and $K(p, 0) = p^{1/(p - 1)}$, proved in Fradelizi, Madiman, and Wang~\cite{FMW2016}) to the negative-concavity range $\kappa \in (-\infty, 0)$; we include a short self-contained proof via single-crossing convex majorization for completeness.
+Note that while~\eqref{eq:1d-comp} is sharp in one dimension, we do not claim that $K(p, \kappa)$ is the smallest possible constant in the two-variable quasi-norm inequality~\eqref{eq:quasinorm-bound}.
+
 \begin{proof}
 The lower bound $M_\infty(Y) \le M_p(Y)$ is immediate from $\int g^p \le \|g\|_\infty^{p-1} \int g = \|g\|_\infty^{p-1}$ (for $p > 1$) and $-\int g \log g \ge -\log \|g\|_\infty$ (for $p = 1$).
 For the upper bound, by Borell's characterization~\eqref{eq:borell-s} in dimension $1$, $g$ is $s_1$-concave with $s_1 = \kappa/(1 - \kappa) \in (-1, 0)$, i.e.\ $\beta_1 := -1/s_1 = 1 - 1/\kappa > 1$, so $g$ is even, continuous on the interior of its support, non-increasing on $[0, \infty)$ with maximum at $0$, and $\psi(x) := (g(x)/g(0))^{-1/\beta_1}$ is convex on $[0, \infty)$ with $\psi(0) = 1$.
@@ -769,46 +771,71 @@ M_p(U + V) \le K(p, \kappa) M_\infty(U + V)
 \subsection{Proof of Theorem~\ref{thm:2d-convex}: Complete Resolution for 2D Symmetric Convex Bodies}
 
 \begin{proof}[Proof of Theorem~\ref{thm:2d-convex}]
-Because $M_p^X$ is positively $1$-homogeneous and symmetric ($M_p^X(-v) = M_p^X(v)$), $M_p^X$ is a norm on $\R^2$ if and only if it is convex on $\R^2$, which holds if and only if for every linearly independent pair $(u, v) \in \R^2 \times \R^2$, the function $t \mapsto M_p(\langle u + t v, X \rangle)$ is convex near $t = 0$.
-By continuity of $p \mapsto M_p^X(v)$ on $[1, \infty]$ (for bounded compactly supported densities) and continuity of $K \mapsto M_p^{X_K}(v)$ in Hausdorff distance, it suffices to prove $\frac{d^2}{dt^2}\big|_{t=0} M_p(U + t V) \ge 0$ for every $p \in (1, \infty)$ and every origin-symmetric convex body $K \subset \R^2$ in a Hausdorff-dense class $\mathcal{C}$ of regular bodies, where $(U, V) \sim \Unif(K)$ after a linear change of coordinates aligning $u$ and $v$ with $e_1$ and $e_2$.
+Let $\mathcal{C}^\infty_+$ denote the class of origin-symmetric convex bodies $K \subset \R^2$ whose boundary $\partial K$ is a $C^\infty$ simple closed curve with strictly positive curvature $\kappa_{\partial K} > 0$ everywhere.
+Crucially, $\mathcal{C}^\infty_+$ is invariant under every invertible linear map $T \in GL_2(\R)$ (since affine maps preserve origin-symmetry, $C^\infty$ boundary regularity, and strict positivity of planar curvature) and is dense in the space of all origin-symmetric convex bodies in $\R^2$ with respect to the Hausdorff metric (for any origin-symmetric convex body $K$, convolving its support function $h_K$ on $S^1$ with a positive even $C^\infty$ mollifier and adding $\varepsilon \|x\|_2$ produces bodies in $\mathcal{C}^\infty_+$ converging to $K$ in Hausdorff distance).
 
-We choose $\mathcal{C}$ to be the class of origin-symmetric convex bodies
+We first justify passing from $(K, p) \in \mathcal{C}^\infty_+ \times (1, \infty)$ to all origin-symmetric convex bodies $K \subset \R^2$ and all $p \in [1, \infty]$.
+For any fixed origin-symmetric convex body $K$ and $v \neq 0$, the marginal density $g_{K, v}(z) = |K|^{-1} \mathcal{H}^1(K \cap \{x \in \R^2 : \langle v, x \rangle = z\})$ is bounded, compactly supported, and concave on its support $[-h_K(v), h_K(v)]$.
+Hence $p \mapsto M_p^{X_K}(v)$ is continuous on $[1, \infty]$: $\lim_{p \to \infty} \|g_{K, v}\|_{L^p}^{-p/(p - 1)} = \|g_{K, v}\|_\infty^{-1}$, and $\lim_{p \to 1^+} \frac{1}{1 - p}\log \int g_{K, v}^p = -\int g_{K, v} \log g_{K, v}$ by dominated convergence (since $g_{K, v} \in L^1 \cap L^\infty$ has compact support).
+Similarly, if $K_n \to K$ in Hausdorff distance, then $|K_n| \to |K| > 0$, the supports $[-h_{K_n}(v), h_{K_n}(v)]$ lie in a fixed compact interval $[-R, R]$, the densities $g_{K_n, v}$ are uniformly bounded by $\sup_n \operatorname{diam}(K_n) / |K_n| < \infty$, and $g_{K_n, v}(z) \to g_{K, v}(z)$ for every $z \in (-h_K(v), h_K(v)) \cup (\R \setminus [-h_K(v), h_K(v)])$ (since the slice of $K$ at any interior point $z$ has nonempty relative interior). By dominated convergence, $M_p^{X_{K_n}}(v) \to M_p^{X_K}(v)$ for every $p \in (1, \infty)$ and $v \neq 0$.
+
+Now fix $K \in \mathcal{C}^\infty_+$ and $p \in (1, \infty)$. Since $M_p^{X_K}$ is positively $1$-homogeneous, symmetric, strictly positive on $\R^2 \setminus \{0\}$ (as $M_p^{X_K}(v) \ge M_\infty^{X_K}(v) = \|g_{K, v}\|_\infty^{-1} > 0$), and continuous on $\R^2$, it is a norm on $\R^2$ if and only if for every linearly independent pair $(u, v) \in \R^2 \times \R^2$, the univariate function $t \mapsto M_p(\langle u + t v, X_K \rangle)$ has non-negative second derivative at $t = 0$.
+(Indeed, applying this criterion to every basepoint $u + t_0 v$ and direction $v$ gives $\frac{d^2}{dt^2} M_p(\langle u + t v, X_K \rangle) \ge 0$ for all $t \in \R$, hence convexity on every line in $\R^2$.)
+Let $T \in GL_2(\R)$ map $(u, v)$ to $(e_1, e_2)$, and replace $K$ by the linearly transformed body $T^{-*} K$, which still lies in $\mathcal{C}^\infty_+$ by $GL_2(\R)$-invariance.
+Writing this body again as
 \[
-K = \bigl\{(x, y) \in \R^2 : x \in [-a, a],\; f_-(x) \le y \le f_+(x)\bigr\} \qquad (a > 0)
+K = \bigl\{(x, y) \in \R^2 : x \in [-a, a],\; f_-(x) \le y \le f_+(x)\bigr\} \qquad (a > 0),
 \]
-such that $f_+$ is concave and $C^\infty$ on $(-a, a)$, $f_-(x) = -f_+(-x)$ (convex and $C^\infty$ on $(-a, a)$), $f_+(a) = f_-(a) =: y_a$, and near the endpoints $\pm a$ both $f_+$ and $f_-$ are affine with strictly distinct slopes $s_+ := f_+'(a^-) < s_- := f_-'(a^-)$ so that the half-width $r(x) := \frac{1}{2}(f_+(x) - f_-(x))$ satisfies $r(x) = \frac{s_- - s_+}{2}(a - |x|)$ for $a - \delta \le |x| \le a$ (for some $\delta > 0$).
-Every origin-symmetric convex body in $\R^2$ is a Hausdorff limit of bodies in $\mathcal{C}$: approximate $K$ by a symmetric polygon with no vertical edges (so $f_\pm$ are piecewise linear with linear tips at $\pm a$), and mollify the interior vertices strictly inside $(-a + \delta, a - \delta)$ by a symmetric smooth kernel of width smaller than $\delta/2$.
-
-Fix $K \in \mathcal{C}$ and $p \in (1, \infty)$. Observe first that an area-preserving shear $(x, y) \mapsto (x, y - \lambda x)$ with $\lambda := y_a / a$ sends $K$ to an origin-symmetric convex body $\widetilde K \in \mathcal{C}$ satisfying $\tilde f_+(\pm a) = \tilde f_-(\pm a) = 0$, while replacing $(U, V)$ by $(U, \widetilde V) = (U, V - \lambda U)$.
+let $(a, y_a)$ be its unique rightmost boundary point (where $f_+(a) = f_-(a) = y_a$).
+Applying the area-preserving shear $(x, y) \mapsto (x, y - \lambda x)$ with $\lambda := y_a / a$ preserves $\mathcal{C}^\infty_+$ and replaces $(U, V) \sim \Unif(K)$ by $(U, \widetilde V) = (U, V - \lambda U)$ with $\tilde f_\pm(\pm a) = 0$.
 Because $F(w_1, w_2) := M_p(w_1 U + w_2 V)$ is positively $1$-homogeneous, $\phi(t) := F(1, t)$ and $\tilde\phi(s) := F(1 - s\lambda, s) = (1 - s\lambda)\phi(s/(1 - s\lambda))$ satisfy $\tilde\phi''(0) = \phi''(0)$ identically.
-Hence we may assume without loss of generality that $f_+(\pm a) = f_-(\pm a) = 0$.
+Thus, without loss of generality, $K \in \mathcal{C}^\infty_+$ satisfies $f_+(\pm a) = f_-(\pm a) = 0$, $f_-$ is convex, $f_+(x) = -f_-(-x)$ is concave, and both are $C^\infty$ on $(-a, a)$.
 
-Write $m(x) := \frac{1}{2}(f_+(x) + f_-(x))$ (odd, with $m(\pm a) = 0$) and $r(x) := \frac{1}{2}(f_+(x) - f_-(x))$ (even and concave, with $r > 0$ on $(-a, a)$ and $r(\pm a) = 0$).
-Because $f_+ = m + r$ is concave and $f_- = m - r$ is convex on $(-a, a)$, we have $m'' + r'' \le 0$ and $m'' - r'' \ge 0$, hence $|m''(x)| \le -r''(x)$ on $(-a, a)$.
-Since $r$ is even, $r'(0) = 0$, and integrating $|m''| \le -r''$ from $0$ to $x$ gives the pointwise domination
+Write $m(x) := \frac{1}{2}(f_+(x) + f_-(x))$ (odd, $m(\pm a) = 0$) and $r(x) := \frac{1}{2}(f_+(x) - f_-(x))$ (even, concave, $r > 0$ on $(-a, a)$, $r(\pm a) = 0$).
+Since $f_+ = m + r$ is concave and $f_- = m - r$ is convex on $(-a, a)$, we have $m'' + r'' \le 0$ and $m'' - r'' \ge 0$, hence $|m''(x)| \le -r''(x)$ on $(-a, a)$.
+Because $r$ is even, $r'(0) = 0$; integrating $|m''| \le -r''$ from $0$ to $x$ gives the pointwise domination
 \begin{equation}\label{eq:m-dom-r}
 \bigl|m'(x) - m'(0)\bigr| \le |r'(x)| \qquad \forall\, x \in (-a, a).
 \end{equation}
 
 Let $g_t$ be the density of $U + t V$. At $t = 0$, $g_0(x) = \frac{2}{|K|} r(x)$ on $[-a, a]$, and conditional on $U = x$, $V \sim \Unif[m(x) - r(x), m(x) + r(x)]$ has mean $m(x)$ and variance $\sigma^2(x) := \frac{1}{3} r(x)^2$.
-Let $L := \sup_{x \in (-a, a)} \max(|f_+'(x)|, |f_-'(x)|) < \infty$. For $|t| < \varepsilon := (2L + 2)^{-1}$, the maps $x \mapsto x + t f_\pm(x)$ are $C^\infty$ strictly increasing diffeomorphisms of $[-a, a]$ onto $[-a, a]$ fixing $\pm a$, with $C^\infty$ inverses $x_\pm(t, z)$ satisfying $x_\pm(t, z) + t f_\pm(x_\pm(t, z)) = z$.
-Since $(x, y) \mapsto (x + t y, y)$ has unit Jacobian, $g_t$ has fixed support $[-a, a]$ and is given pointwise by
+For small $|t| < \varepsilon$, let $a(t) := \max_{(x, y) \in K}(x + t y) = h_K(1, t)$ be attained at the unique support point $p(t) = (x_*(t), y_*(t)) \in \partial K$ with outward unit normal $(1, t)/\sqrt{1 + t^2}$.
+Because $K \in \mathcal{C}^\infty_+$ has strictly positive curvature everywhere, the Gauss map is a $C^\infty$ diffeomorphism, so $p(t)$ and $a(t)$ are $C^\infty$ near $t = 0$, with $a(0) = a$ and $a'(0) = y_*(0) = 0$ (by the envelope identity $a'(t) = y_*(t)$ and $p(0) = (a, 0)$).
+By central symmetry, $\operatorname{supp}(g_t) = [-a(t), a(t)]$.
+
+To justify differentiating $I_p(t) := \int_{-a(t)}^{a(t)} g_t(z)^p dz$ twice at $t = 0$ on a fixed domain, rescale $z = \frac{a(t)}{a} x$ and set $h_t(x) := g_t(\frac{a(t)}{a} x)$ for $x \in [-a, a]$, so $I_p(t) = \frac{a(t)}{a} \int_{-a}^{a} h_t(x)^p dx$.
+Near $p(t)$, express $\partial K$ in the unit-Jacobian coordinates $w := a(t) - (x + t y) \ge 0$ and $\eta := y - y_*(t)$ as $w = \varphi(t, \eta)$, where $\varphi$ is $C^\infty$, $\varphi(t, 0) = \partial_\eta \varphi(t, 0) = 0$, and $\partial_\eta^2 \varphi(t, 0) = (1 + t^2)^{3/2}\kappa_{\partial K}(p(t)) > 0$.
+By Hadamard's lemma, $\varphi(t, \eta) = \eta^2 \psi(t, \eta)$ with $\psi$ smooth and $\psi(t, 0) > 0$.
+Setting $s := \sqrt{w} \ge 0$, the implicit function theorem solves $\eta \sqrt{\psi(t, \eta)} = \pm s$ uniquely by a single $C^\infty$ map $\eta = \Theta(t, \pm s)$ with $\Theta(t, 0) = 0$ and $\partial_s \Theta(t, 0) = \psi(t, 0)^{-1/2} > 0$.
+Hence $\Theta(t, s) - \Theta(t, -s) = s\,\Phi(t, s)$ with $\Phi$ smooth and strictly positive near $s = 0$, so for $x$ near $a$ (where $w = \frac{a(t)}{a}(a - x)$),
 \[
-g_t(z) = \frac{1}{|K|}\bigl(f_+(x_+(t, z)) - f_-(x_-(t, z))\bigr), \qquad z \in [-a, a].
+h_t(x) = \sqrt{a - x}\,\widetilde\Phi\bigl(t, \sqrt{a - x}\bigr),
+\qquad \widetilde\Phi(t, s) := \frac{1}{|K|}\sqrt{\frac{a(t)}{a}}\,\Phi\!\left(t, \sqrt{\frac{a(t)}{a}}\, s\right),
 \]
-On the linear tip neighborhood $a - \delta/2 \le |z| \le a$, $x_\pm(t, z)$ is affine in $z$ and $g_t(z) = c(t)(a - |z|)$ with $c(t) = \frac{s_- - s_+}{|K|(1 + t s_+)(1 + t s_-)} > 0$ smooth on $(-\varepsilon, \varepsilon)$.
-Consequently, $g_t(z)$, $\partial_t g_t(z)$, and $\partial_t^2 g_t(z)$ are all $C^\infty$ on $(-\varepsilon, \varepsilon) \times (-a, a)$ and satisfy $|g_t(z)| + |\partial_t g_t(z)| + |\partial_t^2 g_t(z)| \le C (a - |z|)$ uniformly for $|t| \le \varepsilon/2$.
-Because $p > 1$, both $g_t^{p - 1} \partial_t^2 g_t$ and $g_t^{p - 2} (\partial_t g_t)^2$ are uniformly $O((a - |z|)^p)$ and bounded on $[-a, a]$, justifying differentiation under the integral sign of $I_p(t) := \int_{-a}^{a} g_t(z)^p dz$ by dominated convergence.
-Differentiating $x_\pm(t, z) + t f_\pm(x_\pm(t, z)) = z$ twice at $t = 0$ yields $\partial_t x_\pm(0, z) = -f_\pm(z)$ and $\partial_t^2 x_\pm(0, z) = 2 f_\pm'(z) f_\pm(z)$, whence
+where $\widetilde\Phi$ is $C^\infty$ and strictly positive on $[-\varepsilon/2, \varepsilon/2] \times [0, s_1]$.
+In particular, at $t = 0$, $f_\pm(x) = \Theta(0, \pm\sqrt{a - x})$ implies that $m(x) = \frac{1}{2}(\Theta(0, s) + \Theta(0, -s))$ and $\sigma^2(x) = \frac{1}{3} r(x)^2$ are both $C^\infty$ up to $\pm a$ with $m(\pm a) = \sigma^2(\pm a) = 0$, while $r(x) \asymp (a - |x|)^{1/2}$, $|r'(x)| \asymp (a - |x|)^{-1/2}$, and $|r''(x)| \asymp (a - |x|)^{-3/2}$ near $\pm a$.
+Moreover, $h_t(x)^p = (a - x)^{p/2} \widetilde\Phi(t, \sqrt{a - x})^p$ has $\partial_t(h_t^p)$ and $\partial_t^2(h_t^p)$ uniformly $O((a - |x|)^{p/2})$ near $\pm a$ (and smooth on compact subsets of $(-a, a)$).
+Since $p > 1$, dominated convergence justifies differentiating $I_p(t) = \frac{a(t)}{a} \int_{-a}^{a} h_t(x)^p dx$ twice at $t = 0$.
+
+For any interior point $z \in (-a, a)$, $f_\pm$ are $C^\infty$ near $z$ with bounded derivatives, so for $|t|$ sufficiently small (depending on $z$), $x_\pm(t, z) + t f_\pm(x_\pm(t, z)) = z$ defines $C^\infty$ curves satisfying $\partial_t x_\pm(0, z) = -f_\pm(z)$ and $\partial_t^2 x_\pm(0, z) = 2 f_\pm'(z) f_\pm(z)$.
+Since $g_t(z) = \frac{1}{|K|}(f_+(x_+(t, z)) - f_-(x_-(t, z)))$, differentiating twice at $t = 0$ yields pointwise on $(-a, a)$:
 \[
 \partial_t g_t(z)\big|_{t = 0} = -\frac{1}{2|K|}\bigl(f_+^2 - f_-^2\bigr)'(z) = -(m g_0)'(z),
 \]
 and
 \[
-\partial_t^2 g_t(z)\big|_{t = 0} = \frac{1}{3|K|}\bigl(f_+^3 - f_-^3\bigr)''(z) = \bigl((m^2 + \sigma^2) g_0\bigr)''(z)
+\partial_t^2 g_t(z)\big|_{t = 0} = \frac{1}{3|K|}\bigl(f_+^3 - f_-^3\bigr)''(z) = \bigl((m^2 + \sigma^2) g_0\bigr)''(z),
 \]
-pointwise on $(-a, a)$, using $f_+^3 - f_-^3 = (f_+ - f_-)(3 m^2 + r^2) = 3 |K| (m^2 + \sigma^2) g_0$.
-Thus
+using $f_+^3 - f_-^3 = (f_+ - f_-)(3 m^2 + r^2) = 3 |K| (m^2 + \sigma^2) g_0$.
+Using $a(0) = a$ and $a'(0) = 0$, the chain rule gives $\partial_t h_t(x)|_{t=0} = \partial_t g_t(x)|_{t=0}$ and $\partial_t^2 h_t(x)|_{t=0} = \partial_t^2 g_t(x)|_{t=0} + \frac{a''(0)}{a} x g_0'(x)$.
+From the boundary asymptotics above, $g_0^{p - 1} x g_0'$, $g_0^{p - 1}((m^2 + \sigma^2) g_0)''$, and $g_0^{p - 2}((m g_0)')^2$ are all $O((a - |x|)^{p/2 - 1}) \in L^1(-a, a)$ for every $p > 1$.
+Crucially, the two $a''(0)$ contributions to $I_p''(0)$ cancel identically as a total derivative:
+\[
+\frac{a''(0)}{a} \int_{-a}^{a} \bigl(g_0(x)^p + p g_0(x)^{p - 1} g_0'(x)\, x\bigr)\, dx
+= \frac{a''(0)}{a} \int_{-a}^{a} \bigl(x g_0(x)^p\bigr)' dx
+= \frac{a''(0)}{a} \bigl[x g_0(x)^p\bigr]_{-a}^{a} = 0.
+\]
+Hence
 \[
 I_p'(0) = -p \int_{-a}^{a} g_0^{p - 1} (m g_0)' dx
 = p(p - 1) \int_{-a}^{a} g_0^{p - 1} g_0' m \, dx
@@ -819,7 +846,8 @@ and
 I_p''(0) = p \int_{-a}^{a} g_0^{p - 1} \bigl((m^2 + \sigma^2) g_0\bigr)'' dx
 + p(p - 1) \int_{-a}^{a} g_0^{p - 2} \bigl((m g_0)'\bigr)^2 dx.
 \]
-Integrating the first term by parts twice (all boundary terms vanish as $O((a - |x|)^p)$ at $\pm a$ for $p > 1$, since $m(\pm a) = 0$ and $r(\pm a) = 0$):
+Integrating by parts on $[-a + \epsilon, a - \epsilon]$ and letting $\epsilon \to 0^+$, every boundary term is $O(\epsilon^{p/2}) \to 0$ (since $g_0 \asymp \epsilon^{1/2}$, $|g_0'| \asymp \epsilon^{-1/2}$, $m = O(\epsilon)$, $\sigma^2 = O(\epsilon)$, and $((m^2 + \sigma^2) g_0)' = O(\epsilon^{1/2})$), while every intermediate integrand is $O((a - |x|)^{p/2 - 1}) \in L^1(-a, a)$.
+Integrating the first term of $I_p''(0)$ by parts twice gives
 \[
 p \int_{-a}^{a} g_0^{p - 1} \bigl((m^2 + \sigma^2) g_0\bigr)'' dx
 = p(p - 1) \int_{-a}^{a} g_0^{p - 2} \bigl[(p - 2)(g_0')^2 + g_0 g_0''\bigr](m^2 + \sigma^2)\, dx.
@@ -828,8 +856,8 @@ Expanding $((m g_0)')^2 = (m')^2 g_0^2 + 2 m m' g_0 g_0' + m^2 (g_0')^2$ and gro
 \[
 \int_{-a}^{a} \Bigl[(p - 1)(g_0^p)'' m^2 + 2 p(p - 1) g_0^{p - 1} g_0' m m' + p(p - 1) g_0^p (m')^2\Bigr] dx.
 \]
-Integrating the first term once by parts gives $(p - 1) \int (g_0^p)'' m^2 = -(p - 1) \int (g_0^p)' (2 m m') = -2 p(p - 1) \int g_0^{p - 1} g_0' m m'$, canceling the cross-term identically!
-For the $\sigma^2$-term, integrating $g_0^{p - 1} g_0'' \sigma^2$ once by parts gives
+Integrating the first term once by parts (boundary term $O(\epsilon^{p/2 + 1}) \to 0$) gives $(p - 1) \int (g_0^p)'' m^2 = -(p - 1) \int (g_0^p)' (2 m m') = -2 p(p - 1) \int g_0^{p - 1} g_0' m m'$, canceling the cross-term identically.
+For the $\sigma^2$-term, integrating $g_0^{p - 1} g_0'' \sigma^2$ once by parts (boundary term $O(\epsilon^{p/2}) \to 0$) gives
 \[
 \int_{-a}^{a} g_0^{p - 2} \bigl[(p - 2)(g_0')^2 + g_0 g_0''\bigr] \sigma^2 dx
 = -\int_{-a}^{a} g_0^{p - 2} \bigl[(g_0')^2 \sigma^2 + g_0 g_0' (\sigma^2)'\bigr] dx.
@@ -847,13 +875,13 @@ Now substitute $g_0 = \frac{2}{|K|} r$, $\sigma^2 = \frac{1}{3} r^2$, and $(\sig
 = \Bigl(\frac{1}{3} + \frac{2}{3}\Bigr) \frac{4}{|K|^2} r^2 (r')^2
 = g_0^2 (r')^2,
 \]
-independently of $p$! Inserting this into~\eqref{eq:exact-curv} and invoking~\eqref{eq:m-dom-r} gives
+independently of $p$. Inserting this into~\eqref{eq:exact-curv} and invoking~\eqref{eq:m-dom-r} gives
 \[
 \frac{M_p''(0)}{p\, M_p(0)}
 = \E_{g^{(p)}}\!\bigl[(r'(U))^2\bigr] - \Var_{g^{(p)}}\!\bigl(m'(U)\bigr)
 \ge \E_{g^{(p)}}\!\bigl[(r'(U))^2 - (m'(U) - m'(0))^2\bigr] \ge 0.
 \]
-Hence $M_p^X$ is convex and defines a norm on $\R^2$ for all $K \in \mathcal{C}$ and all $p \in (1, \infty)$, and by continuity for every origin-symmetric convex body $K \subset \R^2$ and every $p \in [1, \infty]$.
+Hence $M_p^{X_K}$ is convex and defines a norm on $\R^2$ for every $K \in \mathcal{C}^\infty_+$ and every $p \in (1, \infty)$, and by the continuity established at the outset, for every origin-symmetric convex body $K \subset \R^2$ and every $p \in [1, \infty]$.
 \end{proof}
 
 \section{Certified Zero-Float, High-Precision, and Lean~4 Verification}\label{sec:verify}
@@ -874,9 +902,9 @@ The seven executed certifications match every inequality documented in the paper
 \item \emph{Cert~1 ($\kappa = -\infty, p = 2, c = 1/20$):} certifies $\mathcal{M}_{2, 1}(1/20) \in [2.383191, 2.383192] > 23/10$, excess ratio $> 1.0361$.
 \item \emph{Cert~2 ($p = 2$ cubic threshold):} certifies $P(67196/10^5) > 0 > P(67197/10^5)$ and $R_2(4/5) = 275/168 > 1$.
 \item \emph{Cert~3 (pure-$\Q$ witness at $\kappa = -2, p = 2$):} certifies the exact rational deficit~\eqref{eq:exact-q-deficit} exceeding $0.00166$ at $t_1 = 2/99$, $t_2 = 1/24$, and $\lambda = 16/33$.
-\item \emph{Cert~4 (Shannon $p = 1, \kappa = -1, t = 1/50$):} using the $O(h^2)$ Jensen-secant concavity enclosure on dyadic graded meshes over $[0, 80]$ plus the analytic tail bound $\frac{t^2}{u_0^2}(3\log u_0 + \frac{3}{2} - \log(2t^2))$ at $u_0 = 79$, certifies $2\mathcal{M}_{1, 2}(1/50) - 2 - \mathcal{M}_{1, 2}(1/25) \in [6.29, 6.63] \times 10^{-4} > 0$.
-\item \emph{Cert~5 (finite-variance Shannon $p = 1, \kappa = -8/9, t = 1/100$):} using the Jensen-secant enclosure on $[0, 100]$ plus the analytic tail bound $\frac{17 t^2}{16 u_0^2}(3\log u_0 + \frac{3}{2} - \log(\frac{17}{8} t^2))$ at $u_0 = 99$, certifies~\eqref{eq:fv-shannon} in $[2.31, 2.97] \times 10^{-5} > 0$.
-\item \emph{Cert~6 (sub-Shannon $p = 1/2, \kappa = -2, t = 1/50$):} dropping the non-negative tail $[2000, \infty)$ certifies $\mathcal{M}_{1/2, 3/2}(1/50) > 3.16411 > 74/25 = 2.96$.
+\item \emph{Cert~4 (Shannon $p = 1, \kappa = -1, t = 1/50$):} partitions $[0, 1]$ at $1 - 2^k t$ and $[1, 80]$ at $1 + 2^k t$ ($k \ge 0$), subdividing the two dyadic cells adjacent to $x = 1$ on each side into $m_{\mathrm{core}} = 50$ uniform subcells and outer dyadic cells into $m_{\mathrm{outer}} = 25$ subcells, using the $O(h^2)$ Jensen-secant enclosure (with $12$-term $\operatorname{atanh}$ logs, $18$-term exponentials, outward rounding to $10^{-14}$) plus the analytic tail bound $\frac{t^2}{u_0^2}(3\log u_0 + \frac{3}{2} - \log(2t^2))$ at $u_0 = 79$, certifying $2\mathcal{M}_{1, 2}(1/50) - 2 - \mathcal{M}_{1, 2}(1/25) \in [6.29, 6.63] \times 10^{-4} > 0$.
+\item \emph{Cert~5 (finite-variance Shannon $p = 1, \kappa = -8/9, t = 1/100$):} uses the same dyadic partition on $[0, 1]$ and $[1, 100]$ with $m_{\mathrm{core}} = 80$, $m_{\mathrm{outer}} = 35$, exact $8$th-root integer enclosures at precision $10^{14}$, $12$-term logs, $18$-term exponentials, and the analytic tail bound $\frac{17 t^2}{16 u_0^2}(3\log u_0 + \frac{3}{2} - \log(\frac{17}{8} t^2))$ at $u_0 = 99$, certifying~\eqref{eq:fv-shannon} in $[2.31, 2.97] \times 10^{-5} > 0$.
+\item \emph{Cert~6 (sub-Shannon $p = 1/2, \kappa = -2, t = 1/50$):} sums lower right-endpoint rectangles over $60$ uniform subcells on $[0, 1]$ and the dyadic partition $1 + 2^k t$ of $[1, 2000]$ ($m_{\mathrm{core}} = 30$, $m_{\mathrm{outer}} = 15$, square roots certified at precision $10^{14}$), dropping the non-negative tail $[2000, \infty)$ to certify $\mathcal{M}_{1/2, 3/2}(1/50) > 3.16411 > 74/25 = 2.96$.
 \item \emph{Cert~7 (dimensional reduction and Theorem~\ref{thm:quasinorm}):} verifies Borell's identity~\eqref{eq:borell-s} for $d = 2, \dots, 20$ and exact Theorem~\ref{thm:quasinorm} constants.
 \end{itemize}
 
@@ -887,15 +915,16 @@ Independently confirms~\eqref{eq:closed-form-neg-inf} and~\eqref{eq:pure-rationa
 Runs under \texttt{pytest -W error}, enforcing AST $(0, 0, 0)$, domain guards ($|y| < 1$ and $x > 0$), and negative controls confirming that no violation occurs for log-concave Laplace mixtures ($\kappa = 0$), at $p = \infty$ (exact Busemann equality~\eqref{eq:busemann-eq}), or under sign perturbations of~\eqref{eq:closed-form-neg-inf}.
 
 \item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/MMXRefutation.lean}).}
-Compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (verified by \texttt{lean/AuditAxioms.lean}). Formalizes the dimension-independent Borell reduction, the pure-rational $\kappa = -2, p = 2$ refutation~\eqref{eq:exact-q-deficit}, the $\log(41) > 371355/100000$ partial sum and closed-form $\kappa = -\infty, p = 2$ refutation, the $p = 2$ cubic monotonicity and bracket, exact Busemann equality~\eqref{eq:busemann-eq}, the midpoint-secant deficit identity, the Theorem~\ref{thm:quasinorm} quasi-norm transfer, and the discrete weighted variance core of Theorem~\ref{thm:2d-convex}.
+The file compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and axioms strictly inside $\{\texttt{propext}, \texttt{Quot.sound}\}$ (checked by \texttt{lean/AuditAxioms.lean}). Because the formalization is \texttt{Init}-only (without Mathlib measure theory), it formalizes the finite rational and algebraic cores rather than the analytic asymptotics or Lebesgue integrals: the dimension-independent Borell reduction, the pure-rational $\kappa = -2, p = 2$ refutation~\eqref{eq:exact-q-deficit}, the $\log(41) > 371355/100000$ partial sum and closed-form $\kappa = -\infty, p = 2$ refutation, the $p = 2$ cubic monotonicity and bracket, exact Busemann equality~\eqref{eq:busemann-eq}, the midpoint-secant deficit identity, the Theorem~\ref{thm:quasinorm} quasi-norm transfer, and the discrete weighted variance core of Theorem~\ref{thm:2d-convex}.
 \end{enumerate}
 
 \section{Discussion and Remaining Open Frontier}
 
-Our results resolve Conjecture~3.22 of~\cite{MMX2017} negatively in every dimension $d \ge 2$ and every finite R\'enyi order $p \in [1, \infty)$ across the negative-concavity range $\kappa \in [-\infty, -1)$ (and down to $\kappa = -8/9$ for Shannon entropy $p = 1$, and at every $\kappa < 0$ for sub-Shannon orders $p \in (0, 1)$).
-Together with Busemann's theorem at $p = \infty$~\cite{MMX2017}, Li's verification at $p = 0$ and $(p, \kappa) = (2, 0)$, our universal quasi-norm bound (Theorem~\ref{thm:quasinorm}), and our complete resolution at the 2D convex-body endpoint $\kappa = 1/2$ (Theorem~\ref{thm:2d-convex}), two sharp open questions remain for future work:
-(1) For each fixed $p \in [1, \infty)$, determine the exact critical concavity threshold $\kappa_{\mathrm{crit}}(p) \in [-1, 0]$ separating norm validity from failure among all symmetric $\kappa$-concave random vectors in $\R^2$ (our work proves $\kappa_{\mathrm{crit}}(p) \ge -1$ for all $p \in [1, \infty)$ and $\kappa_{\mathrm{crit}}(1) > -8/9$);
-(2) Settle the remaining log-concave case $\kappa = 0$ for general $p \in [1, \infty) \setminus \{2\}$, including the original Ball-Nayar-Tkocz conjecture at $p = 1$~\cite{BNT2016}.
+Our results resolve Conjecture~3.22 of~\cite{MMX2017} negatively in every dimension $d \ge 2$ and every finite R\'enyi order $p \in [1, \infty)$ across the negative-concavity range $\kappa \in [-\infty, -1)$ (and across $\kappa \in [-\infty, -8/9]$ for Shannon entropy $p = 1$; outside Conjecture~3.22, subadditivity fails at every $\kappa < 0$ for sub-Shannon orders $p \in (0, 1)$).
+Note also that for fixed $t > 0$, the convolution density $v_t(x)$ in~\eqref{eq:vt-formula} depends continuously on $\alpha \in (1, \infty)$ and satisfies the uniform integrable bound $\phi(v_t(x)) \le C (1 + x)^{-3/2}$ for $\alpha \ge 2$, so by dominated convergence the deficit $D(\alpha) := 2\mathcal{M}_{1, \alpha}(1/100) - 2 - \mathcal{M}_{1, \alpha}(1/50)$ is continuous on $[2, \infty)$; since $D(17/8) > 2.31 \times 10^{-5} > 0$, strict positivity persists on $[17/8, 17/8 + \varepsilon)$ for some $\varepsilon > 0$.
+Together with Busemann's theorem at $p = \infty$~\cite{MMX2017}, Li's verification at $p = 0$ and $(p, \kappa) = (2, 0)$, our explicit quasi-norm bound (Theorem~\ref{thm:quasinorm}), and our complete proof at the 2D convex-body endpoint $\kappa = 1/2$ (Theorem~\ref{thm:2d-convex}), two sharp open questions remain for future work:
+(1) For each fixed $p \in [1, \infty)$, determine the exact critical concavity threshold $\kappa_{\mathrm{crit}}(p) \in [-1, 0]$ separating norm validity from failure among all symmetric $\kappa$-concave random vectors in $\R^2$ (our work proves $\kappa_{\mathrm{crit}}(p) \ge -1$ for all $p \in [1, \infty)$ and, by the continuity argument above, $\kappa_{\mathrm{crit}}(1) > -8/9$);
+(2) Settle the remaining log-concave case $\kappa = 0$ for general $p \in [1, \infty) \setminus \{2\}$, including the original Ball-Nayar-Tkocz conjecture at $p = 1$~\cite{BNT2016}, as well as the higher-dimensional convex-body case $\kappa = 1/d$ ($d \ge 3$).
 
 \begin{thebibliography}{9}
 
