@@ -1,0 +1,15 @@
+import MMXRefutation
+
+#print axioms MMXRefutation.borell_s_concavity_identity
+#print axioms MMXRefutation.S2_t1_pos
+#print axioms MMXRefutation.S2_t2_pos
+#print axioms MMXRefutation.pure_rational_kappa_neg2_p2_refutation
+#print axioms MMXRefutation.log41_partial_sum_lower_bound
+#print axioms MMXRefutation.kappa_neg_inf_p2_witness_from_log_bound
+#print axioms MMXRefutation.cubic_p2_bracket
+#print axioms MMXRefutation.cubic_p2_deriv_neg
+#print axioms MMXRefutation.direct_coordinate_witness_p2
+#print axioms MMXRefutation.busemann_exact_equality_at_p_infty
+#print axioms MMXRefutation.nonconvexity_deficit_identity
+#print axioms MMXRefutation.quasinorm_transfer_thm4
+#print axioms MMXRefutation.convex_body_variance_core_thm5

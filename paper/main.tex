@@ -1,0 +1,940 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Fbar}{\overline{F}}
+
+\title{Refutation and Sharp Structural Phase Diagram of the Madiman-Melbourne-Xu R\'enyi Entropy Norm Conjecture for $\kappa$-Concave Random Vectors}
+\author{Llu\'is Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve negatively Conjecture~3.22 of Madiman, Melbourne, and Xu (2017, IMA Vol.~161; arXiv:1604.04225), which conjectured that for every $\kappa \in [-\infty, 1/d]$, every centrally symmetric $\kappa$-concave random vector $X$ in $\R^d$, and every R\'enyi order $p \in [1, \infty]$, the homogeneous functional $M_p^X(v) = N_p^{1/2}(\langle v, X \rangle) = \exp(h_p(\langle v, X \rangle))$ defines a norm on $\R^d$ whenever it is finite everywhere.
+We construct an explicit closed-form family of centrally symmetric $\kappa$-concave probability densities on $\R^d$ for every dimension $d \ge 2$ and every $\kappa \in [-\infty, 0)$ whose marginal R\'enyi entropies $h_p(\langle v, X \rangle)$ are finite for every $v \in \R^d \setminus \{0\}$ and every $p \in [1, \infty]$, yet whose norm functional $M_p^X$ fails the triangle inequality for every $p \in [1, \infty)$ across the entire range $\kappa \in [-\infty, -1)$ (and for Shannon entropy $p = 1$, strictly past the finite-variance threshold $\kappa = -1$ down to at least $\kappa = -8/9$).
+More precisely:
+(i) for all $d \ge 2$, all $p \in (1, \infty)$, and all $\kappa \in (-\infty, -1)$ with $\alpha = 1 - 1/\kappa \in (1, 2)$, we establish the exact small-$t$ expansion $M_p^X(e_1 + t e_2) = 2 + \frac{2 J_p(\alpha)}{p - 1} t - \frac{p}{(p - 1) 2^{\alpha - 1}(\alpha - 1)} t^\alpha + O(t^{\min(2, p\alpha)})$, yielding strict non-convexity and an explicit symmetric $\kappa$-concave triangle-inequality violation $M_p(\widetilde U + \widetilde V) > M_p(\widetilde U) + M_p(\widetilde V)$;
+(ii) at $p = 1$ (Shannon entropy), the singularity sharpens to $- \frac{\alpha}{2^{\alpha - 1}(\alpha - 1)} t^\alpha \log(1/t)$ for all $\alpha \in (1, 2]$, persisting at $\kappa = -1$ and strictly into the finite-variance regime at $\kappa = -8/9$ ($\E[W^2] = 128/9 < \infty$);
+(iii) at the convex-measure endpoint $\kappa = -\infty$, $M_p^X$ fails even local Lipschitz continuity at $e_1$ for every $p \in [1, \infty)$, while simultaneously achieving exact equality in Busemann's theorem at $p = \infty$; at $p = 2$, we obtain an elementary closed-form formula for $M_2^X(e_1 + c e_2)$ at $\kappa = -\infty$ and a pure-rational counterexample at $\kappa = -2$ with zero transcendental functions;
+(iv) for sub-Shannon orders $p \in (0, 1)$, every $\kappa \in [-\infty, 0)$ admits $p \in (-\kappa/(1 - 2\kappa), -\kappa/(1 - \kappa))$ where $M_p^X$ is finite everywhere yet fails every quasi-norm exponent $\theta \in (p(1 - 1/\kappa), 1]$.
+Complementing the refutation, we prove two sharp positive theorems explaining the exact boundaries of the phase diagram: a universal $\kappa$-concave quasi-norm inequality $M_p^X(u + v) \le K(p, \kappa)(M_p^X(u) + M_p^X(v))$ for all $d \ge 2$, $\kappa \in (-\infty, 0)$, and $p \in [1, \infty]$ with explicit $K(1, \kappa) = e^{1 - \kappa}$ and $K(p, \kappa) = (p - (p - 1)\kappa)^{1/(p - 1)}$, and a complete proof of Conjecture~3.22 at the geometric endpoint $\kappa = 1/2$ for all centrally symmetric convex bodies in $\R^2$ and all $p \in [1, \infty]$.
+All quantitative certificates are independently verified by an AST-(0,0,0) zero-float exact-$\Q$ interval verifier, 50-digit arithmetic, adversarial tests, and a constructive Init-only Lean~4.36.0 formalization.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $Y$ be a real-valued random variable with probability density $g$ on $\R$. For a R\'enyi order $p \in (0, \infty) \setminus \{1\}$, the R\'enyi differential entropy of order $p$ is
+\begin{equation}\label{eq:renyi-def}
+h_p(Y) := \frac{1}{1 - p} \log \int_{\R} g(x)^p \, dx,
+\end{equation}
+extended by continuity to the Shannon entropy $h_1(Y) := -\int_{\R} g(x) \log g(x) \, dx$, the min-entropy $h_\infty(Y) := -\log \|g\|_\infty$, and the support-volume entropy $h_0(Y) := \log |\{x \in \R : g(x) > 0\}|$.
+The associated one-dimensional R\'enyi entropy power is $N_p(Y) := \exp(2 h_p(Y))$, so that
+\begin{equation}\label{eq:Mp-def}
+M_p(Y) := N_p^{1/2}(Y) = \exp\bigl(h_p(Y)\bigr)
+= \begin{cases}
+\bigl(\int_{\R} g(x)^p \, dx\bigr)^{\frac{1}{1 - p}}, & p \in (0, \infty) \setminus \{1\}, \\
+\exp\bigl(-\int_{\R} g(x) \log g(x) \, dx\bigr), & p = 1, \\
+\|g\|_\infty^{-1}, & p = \infty.
+\end{cases}
+\end{equation}
+For any random vector $X$ in $\R^d$ ($d \ge 2$), define the positive-homogeneous functional $M_p^X : \R^d \to [0, \infty]$ by $M_p^X(0) := 0$ and $M_p^X(v) := M_p(\langle v, X \rangle)$ for $v \neq 0$.
+
+When $X$ is uniformly distributed on an origin-symmetric convex body $K \subset \R^d$, the classical theorem of Busemann~\cite{Busemann1949} states that $M_\infty^X(v) = |K| / |K \cap v^\perp|_{d-1}$ defines a norm on $\R^d$ (the Minkowski functional of the intersection body $I(K)$).
+Recall Borell's hierarchy of $\kappa$-concave measures~\cite{Borell1975}: a probability measure $\mu$ on $\R^d$ is \emph{$\kappa$-concave} for $\kappa \in [-\infty, 1/d]$ if for all Borel sets $A, B \subset \R^d$ with $\mu(A)\mu(B) > 0$ and all $\lambda \in (0, 1)$,
+\[
+\mu\bigl((1 - \lambda) A + \lambda B\bigr) \ge \bigl((1 - \lambda)\mu(A)^\kappa + \lambda \mu(B)^\kappa\bigr)^{1/\kappa},
+\]
+interpreted by continuity at $\kappa = 0$ (log-concave measures) and $\kappa = -\infty$ (convex measures, where the right-hand side is $\min\{\mu(A), \mu(B)\}$).
+By Borell's characterization~\cite{Borell1975}, a measure $\mu$ on $\R^d$ with density $f$ whose support has nonempty interior is $\kappa$-concave if and only if $f$ is $s$-concave with
+\begin{equation}\label{eq:borell-s}
+s = \frac{\kappa}{1 - d\kappa} \in \Bigl[-\frac{1}{d}, \infty\Bigr],
+\end{equation}
+meaning for $s < 0$ that the support $\operatorname{supp}(f)$ is convex and $f^s = f^{-1/\beta}$ (where $\beta = -1/s = d - 1/\kappa \in [d, \infty)$) is convex on $\operatorname{supp}(f)$.
+Using Bobkov's extension of Ball's bodies~\cite{Bobkov2010}, Madiman, Melbourne, and Xu~\cite[Theorem~3.16 and Corollary~3.17]{MMX2017} proved that Busemann's norm theorem extends to all centrally symmetric $\kappa$-concave measures for $p = \infty$: for every $\kappa \in [-\infty, 1/d]$ and every symmetric $\kappa$-concave random vector $X$ in $\R^d$, $M_\infty^X$ is a norm on $\R^d$.
+
+For Shannon entropy ($p = 1$) and symmetric log-concave vectors ($\kappa = 0$), Ball, Nayar, and Tkocz~\cite{BNT2016} proved that $(M_1^X)^{1/5}$ satisfies the triangle inequality and conjectured that $M_1^X$ itself is a norm on $\R^d$.
+Motivated by their extension of Busemann's theorem to $\kappa \in [-\infty, 1/d]$ at $p = \infty$ and the Ball-Nayar-Tkocz conjecture at $p = 1$, Madiman, Melbourne, and Xu~\cite[Conjecture~3.22]{MMX2017} formulated the following sweeping unification.
+
+\medskip
+\noindent\textbf{Conjecture~3.22 (Madiman, Melbourne, and Xu~\cite{MMX2017}).}
+\emph{Fix $\kappa \in [-\infty, 1/d]$. For a centrally symmetric $\kappa$-concave random vector $(U, V)$ in $\R^2$, it holds for every $p \in [1, \infty]$ that}
+\begin{equation}\label{eq:mmx-conj}
+M_p(U + V) \le M_p(U) + M_p(V)
+\end{equation}
+\emph{whenever all these quantities are finite. Equivalently, when $X$ is a centrally symmetric $\kappa$-concave random vector in $\R^d$, for any $p \in [1, \infty]$, the functional $M_p^X(v) = N_p^{1/2}(\langle v, X \rangle)$ defines a norm on $\R^d$ whenever it is finite everywhere.}
+\medskip
+
+As noted in~\cite[p.~28]{MMX2017}, Jiange Li verified Conjecture~3.22 at $p = 0$ (arbitrary $\kappa$) and at $p = 2, \kappa = 0$ (log-concave vectors), while Madiman, Melbourne, and Xu proved $p = \infty$ for all $\kappa \in [-\infty, 1/d]$ and sub-unit exponents $\alpha_p \in (0, 1)$ for $\kappa = 0$.
+Whether Conjecture~3.22 holds for negative concavity parameters $\kappa \in [-\infty, 0)$ and finite R\'enyi orders $p \in [1, \infty)$ has remained open.
+
+In this paper we completely refute Conjecture~3.22 in every dimension $d \ge 2$ and for every finite R\'enyi order $p \in [1, \infty)$, uncover the exact singular mechanism governing the breakdown of convexity, and establish the sharp complementary positive theorems that complete the phase diagram across $(d, \kappa, p)$.
+
+\subsection{The Universal Counterexample Family}
+
+For every dimension $d \ge 2$ and every $\kappa \in [-\infty, 0)$, define
+\begin{equation}\label{eq:beta-alpha}
+\beta_d := d - \frac{1}{\kappa} \in [d, \infty), \qquad
+\alpha := 1 - \frac{1}{\kappa} = \beta_d - (d - 1) \in [1, \infty),
+\end{equation}
+with the convention $1/(-\infty) = 0$, so $\beta_d = d$ and $\alpha = 1$ at $\kappa = -\infty$.
+Define the probability density $f_{d, \kappa}$ on $\R^d$ by
+\begin{equation}\label{eq:family-density}
+f_{d, \kappa}(x_1, x_2, \dots, x_d) := \frac{1}{2} \one_{[-1, 1]}(x_1) \cdot \frac{\prod_{j=1}^{d-1}(\beta_d - j)}{2^{d-1}} \Bigl(1 + \sum_{j=2}^{d} |x_j|\Bigr)^{-\beta_d}.
+\end{equation}
+As proved in Proposition~\ref{prop:family}, $f_{d, \kappa}$ is a centrally symmetric $\kappa$-concave probability density on $\R^d$ whose two-dimensional marginal $(X_1, X_2) = (U, W)$ is \emph{independent of the ambient dimension $d \ge 2$}: $U \sim \Unif[-1, 1]$ and $W$ are independent, with $W$ having the symmetric Pareto density
+\begin{equation}\label{eq:pareto-W}
+g_\alpha(w) := \frac{\alpha}{2} (1 + |w|)^{-(\alpha + 1)}, \qquad w \in \R,
+\end{equation}
+and right tail $\Fbar_\alpha(w) := \mathbb{P}(W \ge w) = \frac{1}{2}(1 + w)^{-\alpha}$ for $w \ge 0$.
+Moreover, $M_p^X(v) \in (0, \infty)$ is finite for every $v \in \R^d \setminus \{0\}$ and every $p \in [1, \infty]$, even at the endpoint $\kappa = -\infty$ ($\alpha = 1$).
+For $t > 0$, define the profile function
+\begin{equation}\label{eq:Mp-profile}
+\mathcal{M}_{p, \alpha}(t) := M_p^X(e_1 + t e_2) = M_p(U + t W).
+\end{equation}
+For $p \in (1, \infty)$ and $\alpha > 1$, let
+\begin{equation}\label{eq:Jp-def}
+J_p(\alpha) := \int_0^\infty \Bigl[1 - \bigl(1 - \Fbar_\alpha(y)\bigr)^p - \Fbar_\alpha(y)^p\Bigr] dy \in (0, \infty),
+\end{equation}
+and for $p = 1$ and $\alpha > 1$, let $J_1(\alpha) := \int_0^\infty H_b(\Fbar_\alpha(y)) \, dy \in (0, \infty)$, where $H_b(q) := -q \log q - (1 - q)\log(1 - q)$ is the binary Shannon entropy.
+
+\subsection{Main Theorems}
+
+\begin{theorem}[Global Refutation of Conjecture~3.22 for All $d \ge 2$, All $p \in [1, \infty)$, and All $\kappa \in [-\infty, -1)$]\label{thm:main-refutation}
+Let $d \ge 2$, $p \in [1, \infty)$, and $\kappa \in [-\infty, -1)$ (so $\alpha = 1 - 1/\kappa \in [1, 2)$), and let $X \sim f_{d, \kappa}$ be the centrally symmetric $\kappa$-concave random vector in~\eqref{eq:family-density}. Then $M_p^X(v) \in (0, \infty)$ for all $v \in \R^d \setminus \{0\}$, yet $M_p^X$ is not a norm on $\R^d$. Specifically, as $t \to 0^+$:
+\begin{enumerate}
+\item[(a)] For every $p \in (1, \infty)$ and every $\kappa \in (-\infty, -1)$ ($\alpha \in (1, 2)$),
+\begin{equation}\label{eq:asymp-p-gt-1}
+\mathcal{M}_{p, \alpha}(t) = 2 + \frac{2 J_p(\alpha)}{p - 1} t - \frac{p}{(p - 1) 2^{\alpha - 1}(\alpha - 1)} t^\alpha + O\bigl(t^{\min(2, p\alpha)}\bigr).
+\end{equation}
+Consequently, for all sufficiently small $t > 0$, the centrally symmetric $\kappa$-concave pair $(\widetilde U, \widetilde V) := (U, U + 2 t W)$ in $\R^2$ satisfies $\widetilde U + \widetilde V = 2(U + t W)$ and strictly violates the triangle inequality~\eqref{eq:mmx-conj}:
+\begin{equation}\label{eq:deficit-p-gt-1}
+M_p(\widetilde U + \widetilde V) - M_p(\widetilde U) - M_p(\widetilde V)
+= \frac{p(2^\alpha - 2)}{(p - 1) 2^{\alpha - 1}(\alpha - 1)} t^\alpha + O\bigl(t^{\min(2, p\alpha)}\bigr) > 0.
+\end{equation}
+\item[(b)] For $p = 1$ (Shannon entropy) and every $\kappa \in (-\infty, -1]$ ($\alpha \in (1, 2]$, including the finite-variance threshold $\kappa = -1$),
+\begin{equation}\label{eq:asymp-p-eq-1}
+\mathcal{M}_{1, \alpha}(t) = 2 + 2 J_1(\alpha) t - \frac{\alpha}{2^{\alpha - 1}(\alpha - 1)} t^\alpha \log\Bigl(\frac{1}{t}\Bigr) + O(t^\alpha).
+\end{equation}
+Consequently, for all sufficiently small $t > 0$, the pair $(\widetilde U, \widetilde V) = (U, U + 2 t W)$ strictly violates~\eqref{eq:mmx-conj} with deficit
+\begin{equation}\label{eq:deficit-p-eq-1}
+M_1(\widetilde U + \widetilde V) - M_1(\widetilde U) - M_1(\widetilde V)
+= \frac{\alpha (2^\alpha - 2)}{2^{\alpha - 1}(\alpha - 1)} t^\alpha \log\Bigl(\frac{1}{t}\Bigr) + O(t^\alpha) > 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+At the convex-measure endpoint $\kappa = -\infty$ ($\alpha = 1$), the failure is even more severe: $M_p^X$ loses local Lipschitz continuity at $e_1$ for every finite $p \in [1, \infty)$ while attaining exact equality in Busemann's inequality at $p = \infty$. Moreover, at $p = 2$, both $\kappa = -\infty$ and $\kappa = -2$ admit explicit elementary closed-form witnesses.
+
+\begin{theorem}[Failure of Local Lipschitz Continuity at $\kappa = -\infty$, Exact Closed-Form $p = 2$ Witnesses, and Exact Busemann Equality at $p = \infty$]\label{thm:endpoint-and-exact}
+Let $d \ge 2$ and $X \sim f_{d, \kappa}$ be given by~\eqref{eq:family-density}.
+\begin{enumerate}
+\item[(a)] At $\kappa = -\infty$ ($\alpha = 1$), $M_p^X$ is finite on $\R^d$ for every $p \in [1, \infty]$, yet for every $p \in [1, \infty)$ fails to be locally Lipschitz at $e_1$: as $t \to 0^+$,
+\begin{align}
+\mathcal{M}_{p, 1}(t) &= 2 + \frac{p}{p - 1} t \log\Bigl(\frac{1}{t}\Bigr) + O(t) && \text{for } p \in (1, \infty), \label{eq:lip-fail-p} \\
+\mathcal{M}_{1, 1}(t) &= 2 + \frac{1}{2} t \Bigl(\log\frac{1}{t}\Bigr)^2 + O\Bigl(t \log\frac{1}{t}\Bigr) && \text{for } p = 1. \label{eq:lip-fail-1}
+\end{align}
+By contrast, at $p = \infty$ the exact same pair achieves exact equality in Busemann's theorem~\cite[Theorem~3.16]{MMX2017} for every $c > 0$:
+\begin{equation}\label{eq:busemann-eq}
+M_\infty(U + c W) = 2(c + 1) = M_\infty(U) + M_\infty(c W).
+\end{equation}
+\item[(b)] At $\kappa = -\infty$ ($\alpha = 1$) and $p = 2$, for every $c > 0$,
+\begin{equation}\label{eq:closed-form-neg-inf}
+\mathcal{M}_{2, 1}(c) = \frac{8(c + 1)}{2 c^2 + 6 c + 4 - c(c + 2)^2 \log(1 + 2/c)}.
+\end{equation}
+In particular, at $c = 1/20$, $M_2(U + \frac{1}{20} W) = 2.383191\ldots > \frac{23}{10} = M_2(U) + M_2(\frac{1}{20} W)$, violating~\eqref{eq:mmx-conj} directly on the coordinate axes by more than $3.61\%$.
+\item[(c)] At $\kappa = -2$ ($\alpha = 3/2$) and $p = 2$, parameterizing $t = 2 u^2 / (1 - u^2)$ for $u \in (0, 1)$ renders $\mathcal{M}_{2, 3/2}(t)$ purely rational in $u$:
+\begin{equation}\label{eq:pure-rational-neg2}
+\mathcal{M}_{2, 3/2}(t) = \frac{2}{1 - \frac{7}{4} t + 2 t u + \frac{t^2 u}{2(t + 1)^2} - \frac{t^2 (t + 1) u}{2} + \frac{t^3}{2}}.
+\end{equation}
+Choosing $u_1 = 1/10$ ($t_1 = 2/99$), $u_2 = 1/7$ ($t_2 = 1/24$), and $\lambda = t_1 / t_2 = 16/33$, the centrally symmetric $(-2)$-concave pair $(\widetilde U, \widetilde V) = (\frac{17}{33} U, \frac{16}{33}(U + \frac{1}{24} W))$ satisfies the exact rational triangle-inequality violation
+\begin{equation}\label{eq:exact-q-deficit}
+M_2(\widetilde U + \widetilde V) - M_2(\widetilde U) - M_2(\widetilde V)
+= \frac{5{,}347{,}569{,}034}{3{,}220{,}211{,}106{,}189} > 0.00166.
+\end{equation}
+\item[(d)] At $p = 2$, the direct coordinate-axis slope ratio $R_2(\gamma) := \mathcal{M}_{2, \alpha}'(0^+) / M_2(W)$ (with $\gamma = 1/\alpha \in (0, 1)$) equals the exact rational function
+\begin{equation}\label{eq:R2-rational}
+R_2(\gamma) = \frac{3 - \gamma}{2(1 - \gamma)(4 - \gamma^2)},
+\end{equation}
+which exceeds $1$ if and only if $2\gamma^3 - 2\gamma^2 - 7\gamma + 5 < 0$, i.e.\ $\gamma > \gamma_*(2) \in (0.67196, 0.67197)$ ($\kappa < \kappa_*(2) \approx -2.04846$). At $\kappa = -1$ ($\alpha = 2$), $\mathcal{M}_{2, 2}''(0^+) = 7/9 > 0$, showing that $\kappa = -1$ is the exact non-convexity phase transition of the product family~\eqref{eq:family-density} for $p = 2$.
+\end{enumerate}
+\end{theorem}
+
+For Shannon entropy ($p = 1$), the non-convexity actually penetrates strictly past the finite-variance boundary $\kappa = -1$, while for sub-Shannon orders $p \in (0, 1)$, Conjecture~3.22 and every quasi-norm exponent $\theta \in (p\alpha, 1]$ break down at \emph{every} negative $\kappa < 0$.
+
+\begin{theorem}[Finite-Variance Shannon Refutation and Sub-Shannon Quasi-Norm Breakdown at Every $\kappa < 0$]\label{thm:fv-and-subshannon}
+Let $d \ge 2$ and $X \sim f_{d, \kappa}$ be given by~\eqref{eq:family-density}.
+\begin{enumerate}
+\item[(a)] \textbf{Finite-variance Shannon refutation.} At $\kappa = -8/9 > -1$ ($\alpha = 17/8$, $\beta_2 = 25/8$), every marginal of $X \sim f_{d, -8/9}$ has finite variance (in particular $\E[W^2] = 128/9 < \infty$), yet for $t = 1/100$ the centrally symmetric $(-8/9)$-concave pair $(\widetilde U, \widetilde V) = (U, U + \frac{1}{50} W)$ strictly violates~\eqref{eq:mmx-conj} at $p = 1$:
+\begin{equation}\label{eq:fv-shannon}
+M_1(\widetilde U + \widetilde V) - M_1(\widetilde U) - M_1(\widetilde V)
+= 2 \mathcal{M}_{1, 17/8}\Bigl(\frac{1}{100}\Bigr) - 2 - \mathcal{M}_{1, 17/8}\Bigl(\frac{1}{50}\Bigr)
+\in [2.31, 2.97] \times 10^{-5}.
+\end{equation}
+By monotonicity of Borell's hierarchy ($\kappa_1$-concavity implies $\kappa_2$-concavity for all $\kappa_2 \le \kappa_1$), $X \sim f_{d, -8/9}$ yields a finite-variance Shannon counterexample in $\R^d$ for every $\kappa \in [-\infty, -8/9]$ and every $d \ge 2$.
+\item[(b)] \textbf{Universal sub-Shannon quasi-norm breakdown.} Fix any $\kappa \in [-\infty, 0)$ (arbitrarily close to log-concavity $\kappa = 0^-$) and set $\alpha = 1 - 1/\kappa \in [1, \infty)$. For every R\'enyi order
+\begin{equation}\label{eq:subshannon-window}
+p \in \Bigl(\frac{1}{\alpha + 1},\; \frac{1}{\alpha}\Bigr)
+= \Bigl(\frac{-\kappa}{1 - 2\kappa},\; \frac{-\kappa}{1 - \kappa}\Bigr) \subset (0, 1),
+\end{equation}
+$M_p^X(v) \in (0, \infty)$ is finite for every $v \in \R^d \setminus \{0\}$, yet as $t \to 0^+$,
+\begin{equation}\label{eq:subshannon-asymp}
+\mathcal{M}_{p, \alpha}(t) = 2 + c_{p, \alpha} t^{p\alpha} + o(t^{p\alpha}),
+\qquad
+c_{p, \alpha} := \frac{2^{1 - p}}{1 - p} \int_0^\infty \bigl(u^{-\alpha} - (u + 2)^{-\alpha}\bigr)^p du > 0.
+\end{equation}
+Because $p\alpha < 1$, for every exponent $\theta \in (p\alpha, 1]$ there exists $t > 0$ such that
+\[
+M_p(U + t W)^\theta > M_p(U)^\theta + M_p(t W)^\theta.
+\]
+In particular, at $\kappa = -2$ ($\alpha = 3/2$), $p = 1/2$, and $t = 1/50$, $M_{1/2}(U + \frac{1}{50} W) > 3.164 > 2.96 = M_{1/2}(U) + M_{1/2}(\frac{1}{50} W)$.
+\end{enumerate}
+\end{theorem}
+
+Finally, two complementary positive theorems delineate the exact structural boundaries of the phenomenon: while the exact triangle inequality ($K = 1$) fails across $\kappa < 0$ for all finite $p \in [1, \infty)$, a universal quasi-norm inequality holds for all $\kappa \in (-\infty, 0)$ and all $p \in [1, \infty]$ with explicit sharp-comparison constants; and at the opposite geometric endpoint $\kappa = 1/2$ (uniform measures on symmetric convex bodies in $\R^2$), Conjecture~3.22 holds in full for all $p \in [1, \infty]$.
+
+\begin{theorem}[Universal $\kappa$-Concave Quasi-Norm Inequality]\label{thm:quasinorm}
+Let $d \ge 2$, $\kappa \in (-\infty, 0)$, and $p \in [1, \infty]$. For every centrally symmetric $\kappa$-concave random vector $X$ in $\R^d$ and all $u, v \in \R^d$,
+\begin{equation}\label{eq:quasinorm-bound}
+M_p^X(u + v) \le K(p, \kappa)\bigl(M_p^X(u) + M_p^X(v)\bigr),
+\end{equation}
+where
+\begin{equation}\label{eq:K-const}
+K(p, \kappa) :=
+\begin{cases}
+e^{1 - \kappa}, & p = 1, \\
+\bigl(p - (p - 1)\kappa\bigr)^{\frac{1}{p - 1}}, & p \in (1, \infty), \\
+1, & p = \infty.
+\end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Complete Resolution at the Geometric Endpoint $\kappa = 1/2$ in $\R^2$]\label{thm:2d-convex}
+Let $K \subset \R^2$ be any origin-symmetric convex body with nonempty interior and let $X \sim \Unif(K)$. Then for every R\'enyi order $p \in [1, \infty]$, the functional $M_p^X(v) = N_p^{1/2}(\langle v, X \rangle)$ defines a norm on $\R^2$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Complete phase diagram of Madiman-Melbourne-Xu Conjecture~3.22 ($M_p^X(u + v) \le M_p^X(u) + M_p^X(v)$) across concavity parameter $\kappa$ and R\'enyi order $p$ in all dimensions $d \ge 2$.}
+\label{tab:phase-diagram}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime in $(\kappa, p)$ & Status & Mechanism / Bound & Reference \\
+\midrule
+$\kappa \in [-\infty, 1/d]$, $p = \infty$ & Holds & Busemann; exact eq.~\eqref{eq:busemann-eq} & \cite[Thm.~3.16]{MMX2017} \\
+$\kappa \in [-\infty, 1/d]$, $p = 0$ & Holds & Support-width subadditivity & Li (in~\cite{MMX2017}) \\
+$\kappa = -\infty$, $p \in [1, \infty)$ & \textbf{Refuted} & Non-Lipschitz $t\log(1/t)$ / $t\log^2(1/t)$ & Thm.~\ref{thm:endpoint-and-exact}(a,b) \\
+$\kappa \in (-\infty, -1)$, $p \in [1, \infty)$ & \textbf{Refuted} & Exact $-c t^\alpha$ / $-c t^\alpha\log(1/t)$ & Thm.~\ref{thm:main-refutation} \\
+$\kappa \in [-1, -8/9]$, $p = 1$ & \textbf{Refuted} & Finite-variance witness ($\kappa = -8/9$) & Thm.~\ref{thm:fv-and-subshannon}(a) \\
+$\kappa < 0$, $p \in (\frac{-\kappa}{1-2\kappa}, \frac{-\kappa}{1-\kappa})$ & \textbf{Refuted} & Sublinear $t^{p\alpha}$; fails $\theta > p\alpha$ & Thm.~\ref{thm:fv-and-subshannon}(b) \\
+$\kappa \in (-\infty, 0)$, $p \in [1, \infty]$ & Quasi-norm & $M_p^X(u+v) \le K(p,\kappa)(M_p^X(u) + M_p^X(v))$ & Thm.~\ref{thm:quasinorm} \\
+$\kappa = 0$, $p = 2$ & Holds & Log-concave self-difference & Li (in~\cite{MMX2017}) \\
+$\kappa = 1/2$ ($d = 2$), $p \in [1, \infty]$ & \textbf{Holds} & Exact $\frac{1}{3} + \frac{2}{3} = 1$ curvature identity & Thm.~\ref{thm:2d-convex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Properties of the Universal Counterexample Family}
+
+We begin by verifying Borell $\kappa$-concavity, exact dimensional invariance of the two-dimensional marginal, and global finiteness of $M_p^X$ for the family~\eqref{eq:family-density}.
+
+\begin{proposition}\label{prop:family}
+Let $d \ge 2$ and $\kappa \in [-\infty, 0)$, and define $\beta_d = d - 1/\kappa$ and $\alpha = 1 - 1/\kappa$ as in~\eqref{eq:beta-alpha}. Then:
+\begin{enumerate}
+\item[(i)] The function $f_{d, \kappa}$ in~\eqref{eq:family-density} is a centrally symmetric probability density on $\R^d$ whose induced law is $\kappa$-concave in the sense of Borell~\cite{Borell1975}.
+\item[(ii)] The marginal distribution of $(X_1, X_2)$ is independent of $d$: $X_1 = U \sim \Unif[-1, 1]$ and $X_2 = W \sim g_\alpha$ in~\eqref{eq:pareto-W} are independent.
+\item[(iii)] For every $v \in \R^d \setminus \{0\}$ and every $p \in [1, \infty]$, $M_p^X(v) \in (0, \infty)$ is finite. For $p \in (0, 1)$, $M_p^X(v)$ is finite for every $v \in \R^d \setminus \{0\}$ whenever $p(\alpha + 1) > 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Since $\beta_d \ge d > d - 1$, elementary one-variable integration yields
+\[
+\int_{\R} (a + |x|)^{-\gamma} \, dx = \frac{2}{\gamma - 1} a^{-(\gamma - 1)} \qquad (a > 0,\; \gamma > 1).
+\]
+Iterating this identity over $x_d, x_{d-1}, \dots, x_2$ gives
+\[
+\int_{\R^{d-1}} \Bigl(1 + \sum_{j=2}^{d} |x_j|\Bigr)^{-\beta_d} dx_2 \cdots dx_d
+= \frac{2^{d-1}}{\prod_{j=1}^{d-1} (\beta_d - j)},
+\]
+so $\int_{\R^d} f_{d, \kappa} = 1$. Central symmetry $f_{d, \kappa}(-x) = f_{d, \kappa}(x)$ is immediate.
+The support $S = [-1, 1] \times \R^{d-1}$ is convex, and on $S$ the function $f_{d, \kappa}(x)^{-1/\beta_d}$ is a positive constant multiple of $1 + \sum_{j=2}^{d} |x_j|$, which is convex on $\R^d$.
+Hence $f_{d, \kappa}$ is $s_d$-concave with
+\[
+s_d = -\frac{1}{\beta_d} = -\frac{1}{d - 1/\kappa} = \frac{\kappa}{1 - d\kappa} \in \Bigl[-\frac{1}{d}, 0\Bigr).
+\]
+By Borell's characterization~\cite[Theorem~3.2]{Borell1975}, the probability measure $f_{d, \kappa}(x)\, dx$ is $\kappa$-concave on $\R^d$.
+
+(ii) Integrating out $x_d, \dots, x_3$ (for $d \ge 3$; trivial for $d = 2$) reduces the exponent from $\beta_d$ to $\beta_d - (d - 2) = \alpha + 1$ and the normalizing constant to $\frac{1}{2} \cdot \frac{\alpha}{2}$, yielding the product density $\frac{1}{2}\one_{[-1,1]}(x_1) \cdot \frac{\alpha}{2}(1 + |x_2|)^{-(\alpha + 1)}$.
+
+(iii) Let $v = (v_1, v') \in \R \times \R^{d-1}$ be nonzero. By homogeneity, assume $\|v\|_\infty = 1$.
+If $v' = 0$, then $\langle v, X \rangle = \pm U \sim \Unif[-1, 1]$, so $M_p^X(v) = 2 \in (0, \infty)$ for all $p \in (0, \infty]$.
+If $v' \neq 0$, write $Y = \langle v', (X_2, \dots, X_d) \rangle$. Since $X_1$ and $(X_2, \dots, X_d)$ are independent, the density $g_v$ of $\langle v, X \rangle = v_1 U + Y$ is a convolution of $v_1 U$ with $Y$ (or just $g_Y$ if $v_1 = 0$).
+Every one-dimensional linear projection $Y$ of the density $c(1 + \sum_{j=2}^d |x_j|)^{-\beta_d}$ is bounded (since $Y$ is symmetric unimodal and continuous at $0$ by Borell's theorem, as $s_d > -1/(d-1)$ for the $(d-1)$-dimensional factor).
+Moreover, for any $R > 0$,
+\[
+\mathbb{P}(|Y| > R) \le \mathbb{P}\Bigl(\sum_{j=2}^{d} |X_j| > \frac{R}{\|v'\|_\infty}\Bigr)
+= \int_{\|y\|_1 > R/\|v'\|_\infty} c_{d-1, \beta_d} (1 + \|y\|_1)^{-\beta_d} dy.
+\]
+In $\ell_1$-polar coordinates on $\R^{d-1}$ (where the $\ell_1$-sphere of radius $r$ has measure proportional to $r^{d-2}$), the tail integral is bounded by $C (1 + R/\|v'\|_\infty)^{-(\beta_d - (d - 1))} = C (1 + R/\|v'\|_\infty)^{-\alpha}$.
+Since $g_Y$ is even and non-increasing on $[0, \infty)$, $r g_Y(r) \le \int_0^r g_Y(u)\, du$ and $r g_Y(2r) \le \int_r^{2r} g_Y(u)\, du \le \mathbb{P}(|Y| > r) \le C r^{-\alpha}$, which forces $g_Y(x) = O(|x|^{-(\alpha + 1)})$ as $|x| \to \infty$.
+Convolving with the compactly supported variable $v_1 U \in [-|v_1|, |v_1|]$ preserves both boundedness $\|g_v\|_\infty \le \|g_Y\|_\infty < \infty$ and the decay $g_v(x) = O(|x|^{-(\alpha + 1)})$.
+Since $\alpha + 1 \ge 2$, we have $\int_{\R} g_v(x) |\log g_v(x)| \, dx < \infty$ and $\int_{\R} g_v(x)^p \, dx < \infty$ for all $p \in [1, \infty)$ (and for $p \in (0, 1)$ whenever $p(\alpha + 1) > 1$). Since $g_v$ is continuous and strictly positive at $0$, $\|g_v\|_\infty \in (0, \infty)$ and $\int g_v^p \in (0, \infty)$, so $M_p^X(v) \in (0, \infty)$.
+\end{proof}
+
+\begin{lemma}[Exact Convolution Density and Monotonicity]\label{lem:conv-density}
+Let $U \sim \Unif[-1, 1]$ and $W \sim g_\alpha$ ($\alpha \ge 1$) be independent, and let $t > 0$. The probability density $g_t$ of $U + t W$ is even and given for $x \ge 0$ by $g_t(x) = \frac{1}{2} v_t(x)$, where
+\begin{equation}\label{eq:vt-formula}
+v_t(x) =
+\begin{cases}
+1 - \Fbar_\alpha\!\left(\dfrac{1 - x}{t}\right) - \Fbar_\alpha\!\left(\dfrac{1 + x}{t}\right), & 0 \le x \le 1, \\[8pt]
+\Fbar_\alpha\!\left(\dfrac{x - 1}{t}\right) - \Fbar_\alpha\!\left(\dfrac{x + 1}{t}\right), & x \ge 1,
+\end{cases}
+\qquad
+\Fbar_\alpha(w) = \frac{1}{2}(1 + w)^{-\alpha}.
+\end{equation}
+Furthermore, $v_t$ is strictly decreasing on $[0, \infty)$, strictly concave on $[0, 1]$, and strictly convex on $[1, \infty)$.
+In terms of $v_t$,
+\begin{align}
+\mathcal{M}_{p, \alpha}(t) &= 2 \bigl(S_{p, \alpha}(t)\bigr)^{\frac{1}{1 - p}},
+\qquad S_{p, \alpha}(t) := \int_0^\infty v_t(x)^p \, dx \qquad (p \neq 1), \label{eq:Sp-def} \\
+\mathcal{M}_{1, \alpha}(t) &= 2 \exp\bigl(H_\alpha(t)\bigr),
+\qquad H_\alpha(t) := \int_0^\infty \phi\bigl(v_t(x)\bigr) \, dx, \label{eq:H-def}
+\end{align}
+where $\phi(v) := -v \log v$ on $[0, 1]$.
+\end{lemma}
+
+\begin{proof}
+Since $U \sim \Unif[-1, 1]$ and $W$ is symmetric, for any $x \ge 0$,
+\[
+g_t(x) = \frac{1}{2} \int_{x - 1}^{x + 1} \frac{1}{t} g_\alpha\!\left(\frac{y}{t}\right) dy
+= \frac{1}{2} \mathbb{P}\!\left(\frac{x - 1}{t} \le W \le \frac{x + 1}{t}\right).
+\]
+When $x \ge 1$, both endpoints are non-negative, so $\mathbb{P}((x-1)/t \le W \le (x+1)/t) = \Fbar_\alpha((x-1)/t) - \Fbar_\alpha((x+1)/t)$.
+When $0 \le x \le 1$, symmetry gives $\mathbb{P}(-(1-x)/t \le W \le (1+x)/t) = 1 - \Fbar_\alpha((1-x)/t) - \Fbar_\alpha((1+x)/t)$.
+Differentiating~\eqref{eq:vt-formula} using $\Fbar_\alpha'(w) = -\frac{\alpha}{2}(1 + w)^{-(\alpha + 1)}$ and $\Fbar_\alpha''(w) = \frac{\alpha(\alpha + 1)}{2}(1 + w)^{-(\alpha + 2)}$ yields:
+\begin{itemize}
+\item On $(0, 1)$: $v_t'(x) = -\frac{\alpha}{2t}\bigl[(1 + \frac{1-x}{t})^{-\alpha-1} - (1 + \frac{1+x}{t})^{-\alpha-1}\bigr] < 0$ and $v_t''(x) = -\frac{\alpha(\alpha+1)}{2t^2}\bigl[(1+\frac{1-x}{t})^{-\alpha-2} + (1+\frac{1+x}{t})^{-\alpha-2}\bigr] < 0$.
+\item On $(1, \infty)$: $v_t'(x) = -\frac{\alpha}{2t}\bigl[(1 + \frac{x-1}{t})^{-\alpha-1} - (1 + \frac{x+1}{t})^{-\alpha-1}\bigr] < 0$ and $v_t''(x) = \frac{\alpha(\alpha+1)}{2t^2}\bigl[(1+\frac{x-1}{t})^{-\alpha-2} - (1+\frac{x+1}{t})^{-\alpha-2}\bigr] > 0$.
+\end{itemize}
+Finally, $\int_{\R} g_t(x)^p dx = 2 \int_0^\infty (v_t(x)/2)^p dx = 2^{1 - p} S_{p, \alpha}(t)$, giving~\eqref{eq:Sp-def}, and
+\[
+h_1(U + t W) = -2 \int_0^\infty \frac{v_t(x)}{2} \log\frac{v_t(x)}{2} \, dx
+= \log 2 \int_0^\infty v_t(x)\, dx + \int_0^\infty \phi(v_t(x))\, dx
+= \log 2 + H_\alpha(t),
+\]
+since $\int_0^\infty v_t(x)\, dx = 2 \int_0^\infty g_t(x)\, dx = 1$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main-refutation}: Universal Non-Convexity Singularity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-refutation}]
+By Proposition~\ref{prop:family}, $X \sim f_{d, \kappa}$ is symmetric $\kappa$-concave in $\R^d$ with $M_p^X(v) \in (0, \infty)$ for all $v \neq 0$, and $(X_1, X_2) = (U, W)$.
+Throughout, write $a_{\mathrm{in}}(x) := \Fbar_\alpha((1-x)/t)$ and $b_{\mathrm{in}}(x) := \Fbar_\alpha((1+x)/t)$ on $[0, 1]$, and $a_{\mathrm{out}}(x) := \Fbar_\alpha((x-1)/t)$ and $b_{\mathrm{out}}(x) := \Fbar_\alpha((x+1)/t)$ on $[1, \infty)$.
+Note that $0 < b_{\mathrm{in}}(x) \le a_{\mathrm{in}}(x) \le 1/2$ on $[0, 1]$, $0 < b_{\mathrm{out}}(x) < a_{\mathrm{out}}(x) \le 1/2$ on $[1, \infty)$, and $b_{\mathrm{in}}(x) \le \Fbar_\alpha(1/t) = O(t^\alpha)$ uniformly on $[0, 1]$.
+
+\medskip
+\noindent\textbf{Part (a): $p \in (1, \infty)$ and $\alpha \in (1, 2)$.}
+Split $S_{p, \alpha}(t) = I_{\mathrm{in}}(t) + I_{\mathrm{out}}(t)$ at $x = 1$.
+
+\emph{Step 1: Interior integral $I_{\mathrm{in}}(t) = \int_0^1 (1 - a_{\mathrm{in}} - b_{\mathrm{in}})^p dx$.}
+Since $1 - a_{\mathrm{in}} \ge 1/2$ and $0 < b_{\mathrm{in}} \le \frac{1}{2} t^\alpha$, Taylor's theorem for $z \mapsto z^p$ on $[1/4, 1]$ gives, for $t \le 1/2$,
+\[
+(1 - a_{\mathrm{in}} - b_{\mathrm{in}})^p = (1 - a_{\mathrm{in}})^p - p b_{\mathrm{in}} (1 - a_{\mathrm{in}})^{p - 1} + O(b_{\mathrm{in}}^2).
+\]
+Furthermore, $(1 - a_{\mathrm{in}})^{p - 1} = 1 + O(a_{\mathrm{in}})$, so
+\begin{equation}\label{eq:Iin-split}
+I_{\mathrm{in}}(t) = \int_0^1 (1 - a_{\mathrm{in}}(x))^p dx - p \int_0^1 b_{\mathrm{in}}(x)\, dx + O\!\left(\int_0^1 a_{\mathrm{in}}(x) b_{\mathrm{in}}(x)\, dx + \int_0^1 b_{\mathrm{in}}(x)^2 dx\right).
+\end{equation}
+For the error terms, $\int_0^1 b_{\mathrm{in}}^2 dx = O(t^{2\alpha})$ and
+\[
+\int_0^1 a_{\mathrm{in}}(x) b_{\mathrm{in}}(x)\, dx \le \Fbar_\alpha(1/t) \int_0^1 \Fbar_\alpha\!\left(\frac{1 - x}{t}\right) dx
+= O(t^\alpha) \cdot t \int_0^{1/t} \Fbar_\alpha(y)\, dy = O(t^{\alpha + 1}),
+\]
+since $\int_0^\infty \Fbar_\alpha(y)\, dy = \frac{1}{2(\alpha - 1)} < \infty$.
+For the main terms, substituting $y = (1 - x)/t$ in the first integral and $y = (1 + x)/t$ in the second gives
+\[
+\int_0^1 (1 - a_{\mathrm{in}}(x))^p dx
+= 1 - t \int_0^{1/t} \bigl[1 - (1 - \Fbar_\alpha(y))^p\bigr] dy
+\]
+and $\int_0^1 b_{\mathrm{in}}(x)\, dx = t \int_{1/t}^{2/t} \Fbar_\alpha(y)\, dy$.
+Write $1 - (1 - q)^p = p q - r_p(q)$, where $r_p(q) := (1 - q)^p - 1 + p q$ satisfies $|r_p(q)| \le C_p q^2$ on $[0, 1/2]$.
+Then
+\[
+t \int_{1/t}^\infty r_p(\Fbar_\alpha(y))\, dy = O\!\left(t \int_{1/t}^\infty y^{-2\alpha} dy\right) = O(t^{2\alpha}),
+\]
+and hence
+\begin{align}
+&\int_0^1 (1 - a_{\mathrm{in}}(x))^p dx - p \int_0^1 b_{\mathrm{in}}(x)\, dx \nonumber \\
+&\quad = 1 - t \int_0^\infty \bigl[1 - (1 - \Fbar_\alpha(y))^p\bigr] dy
++ p t \int_{1/t}^\infty \Fbar_\alpha(y)\, dy
+- p t \int_{1/t}^{2/t} \Fbar_\alpha(y)\, dy + O(t^{2\alpha}) \nonumber \\
+&\quad = 1 - t \int_0^\infty \bigl[1 - (1 - \Fbar_\alpha(y))^p\bigr] dy
++ p t \int_{2/t}^\infty \Fbar_\alpha(y)\, dy + O(t^{2\alpha}). \label{eq:Iin-combine}
+\end{align}
+Evaluating the elementary tail integral yields
+\begin{equation}\label{eq:tail-2t}
+p t \int_{2/t}^\infty \Fbar_\alpha(y)\, dy
+= \frac{p t}{2(\alpha - 1)} \Bigl(1 + \frac{2}{t}\Bigr)^{-(\alpha - 1)}
+= \frac{p}{2^\alpha (\alpha - 1)} t^\alpha + O(t^{\alpha + 1}).
+\end{equation}
+
+\emph{Step 2: Exterior integral $I_{\mathrm{out}}(t) = \int_1^\infty (a_{\mathrm{out}} - b_{\mathrm{out}})^p dx$.}
+Write
+\[
+I_{\mathrm{out}}(t) = t \int_0^\infty \Fbar_\alpha(y)^p dy - R_{\mathrm{out}}(t),
+\qquad
+R_{\mathrm{out}}(t) := \int_1^\infty \bigl[a_{\mathrm{out}}(x)^p - (a_{\mathrm{out}}(x) - b_{\mathrm{out}}(x))^p\bigr] dx.
+\]
+By the mean value theorem, $0 \le a^p - (a - b)^p \le p a^{p - 1} b$ for $0 \le b \le a$.
+Split $R_{\mathrm{out}}(t)$ at $x = 2$. On $[2, \infty)$, $a_{\mathrm{out}}(x) \le \frac{1}{2} t^\alpha (x - 1)^{-\alpha}$, so
+\[
+0 \le \int_2^\infty \bigl[a_{\mathrm{out}}^p - (a_{\mathrm{out}} - b_{\mathrm{out}})^p\bigr] dx
+\le \int_2^\infty a_{\mathrm{out}}(x)^p dx
+\le 2^{-p} t^{p\alpha} \int_2^\infty (x - 1)^{-p\alpha} dx = O(t^{p\alpha}),
+\]
+which converges because $p\alpha > 1$. On $[1, 2]$, $b_{\mathrm{out}}(x) \le \Fbar_\alpha(2/t) = O(t^\alpha)$, so
+\[
+\int_1^2 p a_{\mathrm{out}}(x)^{p - 1} b_{\mathrm{out}}(x)\, dx
+= O(t^\alpha) \cdot t \int_0^{1/t} \Fbar_\alpha(y)^{p - 1} dy
+= \begin{cases}
+O(t^{\alpha + 1}), & (p - 1)\alpha > 1, \\
+O(t^{\alpha + 1} \log(1/t)), & (p - 1)\alpha = 1, \\
+O(t^{p\alpha}), & (p - 1)\alpha < 1.
+\end{cases}
+\]
+In every case, since $p > 1$ and $\alpha \in (1, 2)$, we have $\min(\alpha + 1, 2\alpha, p\alpha) > \alpha$ and $R_{\mathrm{out}}(t) = O(t^{\min(2, p\alpha)})$.
+
+\emph{Step 3: Assembly and triangle deficit.}
+Combining~\eqref{eq:Iin-split}, \eqref{eq:Iin-combine}, \eqref{eq:tail-2t}, and Step~2 gives
+\[
+S_{p, \alpha}(t) = 1 - J_p(\alpha) t + \frac{p}{2^\alpha (\alpha - 1)} t^\alpha + O\bigl(t^{\min(2, p\alpha)}\bigr).
+\]
+Raising to the negative power $\frac{1}{1 - p} = -\frac{1}{p - 1}$ via $(1 + z)^{-1/(p-1)} = 1 - \frac{z}{p - 1} + O(z^2)$ and multiplying by $2$ yields~\eqref{eq:asymp-p-gt-1}, because the $O(t^2)$ term is absorbed into $O(t^{\min(2, p\alpha)})$.
+Now let $\widetilde U := U$ and $\widetilde V := U + 2 t W$. As a linear image of the symmetric $\kappa$-concave vector $(U, W)$ in $\R^2$, the pair $(\widetilde U, \widetilde V)$ is centrally symmetric and $\kappa$-concave, with $\widetilde U + \widetilde V = 2(U + t W)$.
+By positive homogeneity $M_p(\widetilde U + \widetilde V) = 2 \mathcal{M}_{p, \alpha}(t)$, and substituting~\eqref{eq:asymp-p-gt-1} into $2\mathcal{M}_{p, \alpha}(t) - 2 - \mathcal{M}_{p, \alpha}(2t)$ cancels the constant and linear terms identically and yields~\eqref{eq:deficit-p-gt-1}. Since $\alpha > 1$ implies $2^\alpha - 2 > 0$, the deficit is strictly positive for all sufficiently small $t > 0$.
+
+\medskip
+\noindent\textbf{Part (b): $p = 1$ (Shannon entropy) and $\alpha \in (1, 2]$.}
+Split $H_\alpha(t) = H_{\mathrm{in}}(t) + H_{\mathrm{out}}(t)$ at $x = 1$, where $\phi(v) = -v \log v$.
+
+\emph{Step 1: Interior integral $H_{\mathrm{in}}(t) = \int_0^1 \phi(1 - a_{\mathrm{in}} - b_{\mathrm{in}}) dx$.}
+Since $\phi'(v) = -1 - \log v$ and $\phi''(v) = -1/v$ are bounded on $[1/4, 1]$, Taylor expansion around $1 - a_{\mathrm{in}} \ge 1/2$ gives
+\[
+\phi(1 - a_{\mathrm{in}} - b_{\mathrm{in}})
+= \phi(1 - a_{\mathrm{in}}) + b_{\mathrm{in}}\bigl(1 + \log(1 - a_{\mathrm{in}})\bigr) + O(b_{\mathrm{in}}^2)
+= \phi(1 - a_{\mathrm{in}}) + b_{\mathrm{in}} + O(a_{\mathrm{in}} b_{\mathrm{in}} + b_{\mathrm{in}}^2).
+\]
+Near $q = 0$, $\phi(1 - q) = q + O(q^2)$, so substituting $y = (1 - x)/t$ yields
+\[
+\int_0^1 \phi(1 - a_{\mathrm{in}}(x)) dx
+= t \int_0^\infty \phi(1 - \Fbar_\alpha(y)) dy - t \int_{1/t}^\infty \Fbar_\alpha(y) dy + O(t^{2\alpha}).
+\]
+Adding $\int_0^1 b_{\mathrm{in}}(x) dx = t \int_{1/t}^{2/t} \Fbar_\alpha(y) dy$ gives
+\begin{equation}\label{eq:Hin-final}
+H_{\mathrm{in}}(t) = t \int_0^\infty \phi(1 - \Fbar_\alpha(y)) dy - t \int_{2/t}^\infty \Fbar_\alpha(y) dy + O(t^{\alpha + 1})
+= t \int_0^\infty \phi(1 - \Fbar_\alpha(y)) dy + O(t^\alpha).
+\end{equation}
+
+\emph{Step 2: Exterior integral $H_{\mathrm{out}}(t) = \int_1^\infty \phi(a_{\mathrm{out}} - b_{\mathrm{out}}) dx$.}
+Write $H_{\mathrm{out}}(t) = t \int_0^\infty \phi(\Fbar_\alpha(y)) dy + \Delta_{\mathrm{out}}(t)$, where
+\[
+\Delta_{\mathrm{out}}(t) := \int_1^\infty \bigl[\phi(a_{\mathrm{out}}(x) - b_{\mathrm{out}}(x)) - \phi(a_{\mathrm{out}}(x))\bigr] dx.
+\]
+For any $0 < b < a \le 1/2$, algebra gives the exact identity
+\[
+\phi(a - b) - \phi(a) = b \log a - (a - b) \log\Bigl(1 - \frac{b}{a}\Bigr).
+\]
+Since $-(1 - r)\log(1 - r) \in [0, r]$ for all $r \in (0, 1)$ (as $u \mapsto u + (1 - u)\log(1 - u)$ vanishes at $0$ and has derivative $-\log(1 - u) > 0$), setting $r = b/a$ gives
+\[
+0 \le -(a - b)\log\Bigl(1 - \frac{b}{a}\Bigr) \le b.
+\]
+Hence
+\begin{equation}\label{eq:delta-out-clean}
+\Delta_{\mathrm{out}}(t) = \int_1^\infty b_{\mathrm{out}}(x) \log a_{\mathrm{out}}(x)\, dx + O\!\left(\int_1^\infty b_{\mathrm{out}}(x)\, dx\right).
+\end{equation}
+Notice that $\int_1^\infty b_{\mathrm{out}}(x)\, dx = t \int_{2/t}^\infty \Fbar_\alpha(y)\, dy = \frac{t^\alpha}{2^\alpha (\alpha - 1)} + O(t^{\alpha + 1})$.
+Writing $\log a_{\mathrm{out}}(x) = -\log 2 - \alpha \log(1 + (x - 1)/t) = -\alpha \log(1/t) - \log 2 - \alpha \log(t + x - 1)$ gives
+\begin{equation}\label{eq:log-split}
+\int_1^\infty b_{\mathrm{out}}(x) \log a_{\mathrm{out}}(x)\, dx
+= -\alpha \log\Bigl(\frac{1}{t}\Bigr) \int_1^\infty b_{\mathrm{out}}(x)\, dx
+- \int_1^\infty b_{\mathrm{out}}(x) \bigl[\log 2 + \alpha \log(t + x - 1)\bigr] dx.
+\end{equation}
+To bound the second integral on the right-hand side of~\eqref{eq:log-split}, split at $x = 2$:
+on $[1, 2]$, $b_{\mathrm{out}}(x) \le \frac{1}{2} (2/t)^{-\alpha} = O(t^\alpha)$ and $|\log(t + x - 1)| \le |\log(x - 1)| + 1 \in L^1([1, 2])$, so the integral on $[1, 2]$ is $O(t^\alpha)$;
+on $[2, \infty)$, $b_{\mathrm{out}}(x) \le \frac{1}{2} t^\alpha (x + 1)^{-\alpha}$ and $\int_2^\infty (x + 1)^{-\alpha} (1 + \log x)\, dx < \infty$ (since $\alpha > 1$), so the integral on $[2, \infty)$ is also $O(t^\alpha)$.
+Therefore,
+\[
+\Delta_{\mathrm{out}}(t) = -\alpha \log\Bigl(\frac{1}{t}\Bigr) \cdot \frac{t^\alpha}{2^\alpha (\alpha - 1)} + O(t^\alpha)
+= -\frac{\alpha}{2^\alpha (\alpha - 1)} t^\alpha \log\Bigl(\frac{1}{t}\Bigr) + O(t^\alpha).
+\]
+Combining with~\eqref{eq:Hin-final} yields
+\[
+H_\alpha(t) = J_1(\alpha) t - \frac{\alpha}{2^\alpha (\alpha - 1)} t^\alpha \log\Bigl(\frac{1}{t}\Bigr) + O(t^\alpha).
+\]
+Exponentiating $\mathcal{M}_{1, \alpha}(t) = 2 \exp(H_\alpha(t))$ and noting that for $\alpha \in (1, 2]$ the quadratic term $J_1(\alpha)^2 t^2$ is $O(t^\alpha)$ (even at the critical point $\alpha = 2$, where $t^2 \ll t^2 \log(1/t)$!) establishes~\eqref{eq:asymp-p-eq-1}.
+Substituting~\eqref{eq:asymp-p-eq-1} into $2 \mathcal{M}_{1, \alpha}(t) - 2 - \mathcal{M}_{1, \alpha}(2t)$ cancels the constant and $O(t)$ terms and yields~\eqref{eq:deficit-p-eq-1}, which is strictly positive for all sufficiently small $t > 0$ since $2^\alpha - 2 > 0$.
+Finally, at the endpoint $\kappa = -\infty$ ($\alpha = 1$), Theorem~\ref{thm:endpoint-and-exact}(a) below establishes super-linear growth $\mathcal{M}_{p, 1}(t) - 2 \gg t$ as $t \to 0^+$ for every $p \in [1, \infty)$, which directly yields $M_p(U + t W) > M_p(U) + t M_p(W)$ for all sufficiently small $t > 0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:endpoint-and-exact}: Endpoint Non-Lipschitz Behavior and Exact Witnesses}
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint-and-exact}]
+\textbf{Part (a).} Set $\alpha = 1$ ($\kappa = -\infty$), so $\Fbar_1(w) = \frac{1}{2(1 + w)}$.
+
+For $p \in (1, \infty)$, returning to~\eqref{eq:Iin-split} and Step~2 of Theorem~\ref{thm:main-refutation}(a) at $\alpha = 1$:
+on $[0, 1]$, $b_{\mathrm{in}}(x) \le \frac{t}{2}$ and $\int_0^1 b_{\mathrm{in}}(x)\, dx = \frac{t}{2} \log\frac{t + 2}{t + 1} = O(t)$, while $\int_0^1 a_{\mathrm{in}} b_{\mathrm{in}} dx = O(t^2 \log(1/t))$ and $\int_0^1 b_{\mathrm{in}}^2 dx = O(t^2)$.
+In the first integral, $1 - (1 - \Fbar_1(y))^p = p \Fbar_1(y) - r_p(\Fbar_1(y))$ with $r_p(\Fbar_1(y)) = O((1 + y)^{-2}) \in L^1([0, \infty))$, so
+\[
+\int_0^1 (1 - a_{\mathrm{in}}(x))^p dx
+= 1 - p t \int_0^{1/t} \frac{dy}{2(1 + y)} + O(t)
+= 1 - \frac{p}{2} t \log\Bigl(\frac{1}{t}\Bigr) + O(t).
+\]
+On $[1, \infty)$, since $p > 1$, $\int_0^\infty \Fbar_1(y)^p dy = \frac{2^{-p}}{p - 1} < \infty$, so $I_{\mathrm{out}}(t) = O(t)$.
+Thus $S_{p, 1}(t) = 1 - \frac{p}{2} t \log(1/t) + O(t)$, and raising to the power $-\frac{1}{p - 1}$ and multiplying by $2$ gives~\eqref{eq:lip-fail-p}.
+
+For $p = 1$, on $[0, 1]$ we have $\phi(1 - a_{\mathrm{in}} - b_{\mathrm{in}}) = \phi(1 - a_{\mathrm{in}}) + O(b_{\mathrm{in}})$, and $\phi(1 - \Fbar_1(y)) = \Fbar_1(y) + O((1 + y)^{-2})$, so $H_{\mathrm{in}}(t) = \frac{1}{2} t \log(1/t) + O(t)$.
+On $[1, \infty)$, let $y = (x - 1)/t$, so $a_{\mathrm{out}} = \frac{1}{2(1 + y)}$ and $b_{\mathrm{out}} = \frac{1}{2(1 + y + 2/t)}$.
+Using the exact identity $\phi(a - b) - \phi(a) = b \log a - (a - b)\log(1 - b/a)$ with $0 \le -(a - b)\log(1 - b/a) \le b$:
+on $y \in [0, 1/t]$, $b \le t/4$, so $\int_0^{1/t} t b |\log a| dy = O(t \log(1/t))$ and $\int_0^{1/t} t b dy = O(t)$, while
+\[
+t \int_0^{1/t} \phi(\Fbar_1(y))\, dy
+= t \int_0^{1/t} \frac{\log(2(1 + y))}{2(1 + y)}\, dy
+= \frac{1}{4} t \Bigl(\log\frac{1}{t}\Bigr)^2 + O\Bigl(t \log\frac{1}{t}\Bigr).
+\]
+On $x \in [2, \infty)$, $v_t(x) = \frac{t}{(t + x - 1)(t + x + 1)} \le \frac{t}{(x - 1)^2}$, so $\int_2^\infty \phi(v_t(x))\, dx = O(t \log(1/t))$.
+Combining these estimates gives $H_1(t) = \frac{1}{4} t (\log(1/t))^2 + O(t \log(1/t))$, and $\mathcal{M}_{1, 1}(t) = 2 \exp(H_1(t))$ yields~\eqref{eq:lip-fail-1}.
+Since $\lim_{t \to 0^+} (\mathcal{M}_{p, 1}(t) - \mathcal{M}_{p, 1}(0)) / t = +\infty$ for every $p \in [1, \infty)$, $M_p^X$ is not locally Lipschitz at $e_1$.
+
+For $p = \infty$ at $\alpha = 1$, Lemma~\ref{lem:conv-density} shows that $g_c$ is even and strictly decreasing on $[0, \infty)$, so its maximum is attained at $x = 0$:
+\[
+\|g_c\|_\infty = g_c(0) = \frac{1}{2}\Bigl(1 - 2 \Fbar_1\!\Bigl(\frac{1}{c}\Bigr)\Bigr)
+= \frac{1}{2}\Bigl(1 - \frac{c}{c + 1}\Bigr) = \frac{1}{2(c + 1)}.
+\]
+Thus $M_\infty(U + c W) = \|g_c\|_\infty^{-1} = 2(c + 1)$. Since $M_\infty(U) = 2$ and $M_\infty(W) = g_1(0)^{-1} = 2$, we obtain~\eqref{eq:busemann-eq} for every $c > 0$.
+
+\medskip
+\noindent\textbf{Part (b).} At $\alpha = 1$ and $p = 2$, equation~\eqref{eq:vt-formula} simplifies to the rational functions
+\[
+v_c(x) = 1 - \frac{c(c + 1)}{(c + 1)^2 - x^2} \quad (0 \le x \le 1),
+\qquad
+v_c(x) = \frac{c}{(c + x - 1)(c + x + 1)} \quad (x \ge 1).
+\]
+Setting $A := c + 1$, partial fractions on $[0, 1]$ give $\frac{A}{A^2 - x^2} = \frac{1}{2}(\frac{1}{A - x} + \frac{1}{A + x})$, so
+\[
+\int_0^1 \frac{A}{A^2 - x^2}\, dx = \frac{1}{2} \log\!\left(\frac{A + 1}{A - 1}\right) = \frac{1}{2} \log\!\left(1 + \frac{2}{c}\right),
+\]
+and
+\begin{align*}
+\int_0^1 \frac{A^2}{(A^2 - x^2)^2}\, dx
+&= \frac{1}{4}\int_0^1 \left[\frac{1}{(A - x)^2} + \frac{1}{(A + x)^2} + \frac{1}{A}\left(\frac{1}{A - x} + \frac{1}{A + x}\right)\right] dx \\
+&= \frac{1}{2(A^2 - 1)} + \frac{1}{4A}\log\!\left(1 + \frac{2}{c}\right).
+\end{align*}
+Hence
+\[
+\int_0^1 v_c(x)^2 dx = 1 - c \log\!\left(1 + \frac{2}{c}\right) + \frac{c}{2(c + 2)} + \frac{c^2}{4(c + 1)} \log\!\left(1 + \frac{2}{c}\right).
+\]
+On $[1, \infty)$, substituting $y = x + c \in [c + 1, \infty)$ and $\frac{1}{y^2 - 1} = \frac{1}{2}(\frac{1}{y - 1} - \frac{1}{y + 1})$ yields
+\begin{align*}
+\int_1^\infty v_c(x)^2 dx
+&= \frac{c^2}{4}\int_{c + 1}^\infty \left[\frac{1}{(y - 1)^2} + \frac{1}{(y + 1)^2} - \left(\frac{1}{y - 1} - \frac{1}{y + 1}\right)\right] dy \\
+&= \frac{c^2}{4}\left[\frac{1}{c} + \frac{1}{c + 2} - \log\!\left(1 + \frac{2}{c}\right)\right].
+\end{align*}
+Summing the two contributions, the rational terms combine to
+\[
+1 + \frac{c}{2(c + 2)} + \frac{c}{4} + \frac{c^2}{4(c + 2)}
+= \frac{2 c^2 + 8 c + 8}{4(c + 2)}
+= \frac{c + 2}{2}
+= \frac{2 c^2 + 6 c + 4}{4(c + 1)},
+\]
+while the coefficient of $\log(1 + 2/c)$ combines to
+\[
+-c + \frac{c^2}{4(c + 1)} - \frac{c^2}{4}
+= -\frac{c^3 + 4 c^2 + 4 c}{4(c + 1)}
+= -\frac{c(c + 2)^2}{4(c + 1)}.
+\]
+Therefore,
+\[
+S_{2, 1}(c) = \frac{2 c^2 + 6 c + 4 - c(c + 2)^2 \log(1 + 2/c)}{4(c + 1)},
+\]
+and $\mathcal{M}_{2, 1}(c) = 2 / S_{2, 1}(c)$ gives~\eqref{eq:closed-form-neg-inf}.
+At $c = 1/20$, $1 + 2/c = 41 = 2^5 \cdot (41/32)$, so $\log(41) = 10 \operatorname{atanh}(1/3) + 2 \operatorname{atanh}(9/73) > 3.71355$ (certified in exact $\Q$ in Section~\ref{sec:verify}), whence $\mathcal{M}_{2, 1}(1/20) > 2.383191 > 2.3 = M_2(U) + M_2(\frac{1}{20} W)$, since $M_2(W) = (\int_{\R} \frac{1}{4}(1 + |w|)^{-4} dw)^{-1} = 6$.
+
+\medskip
+\noindent\textbf{Part (c).} At $\alpha = 3/2$ ($\kappa = -2$) and $p = 2$, $\Fbar_{3/2}(w) = \frac{1}{2}(1 + w)^{-3/2}$.
+Expanding $S_{2, 3/2}(t) = \int_0^1 (1 - a_{\mathrm{in}} - b_{\mathrm{in}})^2 dx + \int_1^\infty (a_{\mathrm{out}} - b_{\mathrm{out}})^2 dx$ yields four elementary integrals:
+\begin{enumerate}
+\item $\int_0^1 (a_{\mathrm{in}} + b_{\mathrm{in}}) dx = t \int_0^{2/t} \Fbar_{3/2}(y) dy = t(1 - u)$, where $u := (1 + 2/t)^{-1/2} = \sqrt{t/(t + 2)}$.
+\item $\int_0^1 (a_{\mathrm{in}}^2 + b_{\mathrm{in}}^2) dx + \int_1^\infty (a_{\mathrm{out}}^2 + b_{\mathrm{out}}^2) dx = 2 t \int_0^\infty \Fbar_{3/2}(y)^2 dy = 2 t \int_0^\infty \frac{1}{4}(1 + y)^{-3} dy = \frac{t}{4}$.
+\item Setting $A = 1 + 1/t$ and $z = x/t$, the interior cross-term is
+\[
+2 \int_0^1 a_{\mathrm{in}}(x) b_{\mathrm{in}}(x)\, dx
+= \frac{t}{2} \int_0^{1/t} (A^2 - z^2)^{-3/2} dz
+= \frac{t}{2} \left[\frac{z}{A^2 \sqrt{A^2 - z^2}}\right]_0^{1/t}
+= \frac{t^2 u}{2(t + 1)^2}.
+\]
+\item Setting $B = 1/t$ and $z = 1 + x/t$, the exterior cross-term is
+\begin{align*}
+-2 \int_1^\infty a_{\mathrm{out}}(x) b_{\mathrm{out}}(x)\, dx
+&= -\frac{t}{2} \int_{1 + 1/t}^\infty (z^2 - B^2)^{-3/2} dz \\
+&= -\frac{t}{2} \left[-\frac{z}{B^2 \sqrt{z^2 - B^2}}\right]_{1 + 1/t}^\infty
+= -\frac{t^2 (t + 1) u}{2} + \frac{t^3}{2}.
+\end{align*}
+\end{enumerate}
+Summing $1 - 2 t(1 - u) + \frac{t}{4}$ with items 3 and 4 gives
+\[
+S_{2, 3/2}(t) = 1 - \frac{7}{4} t + 2 t u + \frac{t^2 u}{2(t + 1)^2} - \frac{t^2(t + 1)u}{2} + \frac{t^3}{2},
+\]
+and $\mathcal{M}_{2, 3/2}(t) = 2 / S_{2, 3/2}(t)$ establishes~\eqref{eq:pure-rational-neg2}.
+Setting $t = 2 u^2 / (1 - u^2)$ makes $u = \sqrt{t/(t+2)}$ exact rational; evaluating at $u_1 = 1/10$ ($t_1 = 2/99$) and $u_2 = 1/7$ ($t_2 = 1/24$) with $\lambda = t_1/t_2 = 16/33$ yields the exact rational deficit~\eqref{eq:exact-q-deficit}.
+
+\medskip
+\noindent\textbf{Part (d).} At $p = 2$, $1 - (1 - q)^2 - q^2 = 2 q(1 - q)$. Substituting $q = \Fbar_\alpha(y) = \frac{1}{2}(1 + y)^{-\alpha}$ (so $dy = \gamma 2^{-\gamma} q^{-1 - \gamma} dq$ with $\gamma = 1/\alpha \in (0, 1)$) into~\eqref{eq:Jp-def} yields
+\[
+\mathcal{M}_{2, \alpha}'(0^+) = 2 J_2(\alpha)
+= 4 \gamma 2^{-\gamma} \int_0^{1/2} (q^{-\gamma} - q^{1 - \gamma})\, dq
+= \gamma \Bigl(\frac{2}{1 - \gamma} - \frac{1}{2 - \gamma}\Bigr)
+= \frac{\gamma(3 - \gamma)}{(1 - \gamma)(2 - \gamma)}.
+\]
+Meanwhile, $M_2(W) = \bigl(2 \int_0^\infty \frac{\alpha^2}{4}(1 + w)^{-2\alpha - 2} dw\bigr)^{-1} = \frac{2(2\alpha + 1)}{\alpha^2} = 2\gamma(2 + \gamma)$, so $R_2(\gamma) = \mathcal{M}_{2, \alpha}'(0^+)/M_2(W)$ equals~\eqref{eq:R2-rational}.
+Then $R_2(\gamma) > 1 \iff P(\gamma) := 2\gamma^3 - 2\gamma^2 - 7\gamma + 5 < 0$. On $[0, 1]$, $P'(\gamma) = 6\gamma^2 - 4\gamma - 7 \le -1 < 0$, while $P(67196/10^5) > 0 > P(67197/10^5)$, proving uniqueness of $\gamma_*(2) \in (0.67196, 0.67197)$.
+Finally, at $\alpha = 2$ ($\gamma = 1/2$), $J_2(2) = \frac{5}{6}$ and Step~1 of Theorem~\ref{thm:main-refutation}(a) gives $S_{2, 2}(t) = 1 - \frac{5}{6} t + \frac{1}{2} t^2 + O(t^3)$, whence
+\[
+\mathcal{M}_{2, 2}(t) = \frac{2}{1 - \frac{5}{6} t + \frac{1}{2} t^2 + O(t^3)}
+= 2 + \frac{5}{3} t + \Bigl(\frac{25}{18} - 1\Bigr) t^2 + O(t^3)
+= 2 + \frac{5}{3} t + \frac{7}{18} t^2 + O(t^3),
+\]
+so $\mathcal{M}_{2, 2}''(0^+) = 7/9 > 0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:fv-and-subshannon}: Finite-Variance Shannon and Sub-Shannon Breakdown}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fv-and-subshannon}]
+\textbf{Part (a).} Set $\kappa = -8/9$, so $\alpha = 17/8$ and $\beta_2 = 25/8$.
+Then $\E[W^2] = 2 \int_0^\infty w^2 \cdot \frac{17}{16} (1 + w)^{-25/8} dw = \frac{17}{8} B(3, 1/8) = \frac{17}{8} \cdot \frac{2}{(17/8)(9/8)(1/8)} = \frac{128}{9} < \infty$.
+Since $\Fbar_{17/8}(w) = \frac{1}{2}(1 + w)^{-17/8}$ has exact elementary antiderivative $G(w) = -\frac{4}{9}(1 + w)^{-9/8}$, the cell average $\bar v_{[x_0, x_1]} = \frac{1}{x_1 - x_0} \int_{x_0}^{x_1} v_t(x)\, dx$ is explicit on every subinterval $[x_0, x_1]$.
+By Lemma~\ref{lem:conv-density}, $v_t$ is strictly decreasing on $[0, 1]$ and on $[1, \infty)$, so $v_t(x) \in [v_t(x_1), v_t(x_0)]$ for all $x \in [x_0, x_1]$.
+Since $\phi(v) = -v \log v$ is concave on $[0, 1]$, on every cell $[x_0, x_1]$ of width $h = x_1 - x_0$:
+\begin{itemize}
+\item Jensen's inequality gives the rigorous upper bound $\frac{1}{h} \int_{x_0}^{x_1} \phi(v_t(x)) dx \le \phi(\bar v_{[x_0, x_1]})$;
+\item the secant chord of $\phi$ on $[v_1, v_0] = [v_t(x_1), v_t(x_0)]$ gives the rigorous lower bound
+\[
+\frac{1}{h} \int_{x_0}^{x_1} \phi(v_t(x)) dx
+\ge \frac{v_0 - \bar v_{[x_0, x_1]}}{v_0 - v_1} \phi(v_1) + \frac{\bar v_{[x_0, x_1]} - v_1}{v_0 - v_1} \phi(v_0).
+\]
+\end{itemize}
+For the tail $x \ge X_{\mathrm{cut}} = 100$ (with $t \in \{1/100, 1/50\}$), the mean value theorem applied to $z \mapsto z^{-17/8}$ on $[1 + (x-1)/t, 1 + (x+1)/t]$ yields
+\[
+0 < v_t(x) \le \frac{1}{2} \cdot \frac{2}{t} \cdot \frac{17}{8} \Bigl(\frac{x - 1}{t}\Bigr)^{-25/8}
+= \frac{17}{8} t^{17/8} (x - 1)^{-25/8}
+\le \frac{C_t}{(x - 1)^3}, \qquad C_t := \frac{17}{8} t^2,
+\]
+since $t < 1$ and $x - 1 \ge 99 > 1$. Because $C_t / (X_{\mathrm{cut}} - 1)^3 < 1/3 < 1/e$ and $\phi$ is increasing on $[0, 1/e]$,
+\[
+0 \le \int_{X_{\mathrm{cut}}}^\infty \phi(v_t(x)) dx
+\le \int_{u_0}^\infty \frac{C_t}{u^3} \bigl(3 \log u - \log C_t\bigr)\, du
+= \frac{C_t}{2 u_0^2}\Bigl(3 \log u_0 + \frac{3}{2} - \log C_t\Bigr),
+\]
+where $u_0 = X_{\mathrm{cut}} - 1 = 99$.
+Evaluating these rigorous upper and lower bounds in exact rational interval arithmetic (Section~\ref{sec:verify}, Certification~5) establishes~\eqref{eq:fv-shannon}.
+Since the generalized power mean $((1 - \lambda) a^\kappa + \lambda b^\kappa)^{1/\kappa}$ is non-decreasing in $\kappa \in [-\infty, \infty]$, every $(-8/9)$-concave probability measure is automatically $\kappa$-concave for all $\kappa \in [-\infty, -8/9]$; hence $X \sim f_{d, -8/9}$ provides a finite-variance Shannon counterexample in $\R^d$ across the entire range $\kappa \in [-\infty, -8/9]$.
+
+\medskip
+\noindent\textbf{Part (b).} Fix $\kappa \in [-\infty, 0)$, $\alpha = 1 - 1/\kappa \ge 1$, and $p \in (1/(\alpha + 1), 1/\alpha)$.
+By Proposition~\ref{prop:family}(iii), $p(\alpha + 1) > 1$ ensures $M_p^X(v) \in (0, \infty)$ for all $v \neq 0$.
+In $S_{p, \alpha}(t) = I_{\mathrm{in}}(t) + I_{\mathrm{out}}(t)$:
+on $[0, 1]$, since $p \in (0, 1)$ and $1 - a_{\mathrm{in}} - b_{\mathrm{in}} \ge 1/4$ for small $t$,
+\[
+I_{\mathrm{in}}(t) = 1 - O\!\left(t \int_0^{1/t} \Fbar_\alpha(y)\, dy\right) = 1 - O(t \log(1/t)) = 1 + o(t^{p\alpha}),
+\]
+because $p\alpha < 1$.
+On $[1, \infty)$, change variable to $u = x - 1 \ge 0$, so
+\[
+I_{\mathrm{out}}(t) = \int_0^\infty \left[\frac{1}{2}\Bigl(1 + \frac{u}{t}\Bigr)^{-\alpha} - \frac{1}{2}\Bigl(1 + \frac{u + 2}{t}\Bigr)^{-\alpha}\right]^p du
+= 2^{-p} t^{p\alpha} \int_0^\infty \bigl[(t + u)^{-\alpha} - (t + u + 2)^{-\alpha}\bigr]^p du.
+\]
+For every $u > 0$, $(t + u)^{-\alpha} - (t + u + 2)^{-\alpha} \uparrow u^{-\alpha} - (u + 2)^{-\alpha}$ as $t \downarrow 0^+$, and the limit integrand satisfies
+\[
+\bigl(u^{-\alpha} - (u + 2)^{-\alpha}\bigr)^p \sim
+\begin{cases}
+u^{-p\alpha}, & u \to 0^+, \\
+(2\alpha)^p u^{-p(\alpha + 1)}, & u \to \infty,
+\end{cases}
+\]
+which is integrable on $(0, \infty)$ because $p\alpha < 1 < p(\alpha + 1)$.
+By the monotone convergence theorem,
+\[
+S_{p, \alpha}(t) = 1 + 2^{-p} t^{p\alpha} \int_0^\infty \bigl(u^{-\alpha} - (u + 2)^{-\alpha}\bigr)^p du + o(t^{p\alpha}).
+\]
+Raising to the positive power $\frac{1}{1 - p}$ and multiplying by $2$ yields~\eqref{eq:subshannon-asymp}.
+Consequently, for any $\theta \in (p\alpha, 1]$,
+\[
+\mathcal{M}_{p, \alpha}(t)^\theta - 2^\theta - t^\theta M_p(W)^\theta
+= \theta 2^{\theta - 1} c_{p, \alpha} t^{p\alpha} - M_p(W)^\theta t^\theta + o(t^{p\alpha}) > 0
+\]
+for all sufficiently small $t > 0$.
+At $\kappa = -2$ ($\alpha = 3/2$) and $p = 1/2$, $M_{1/2}(W) = \bigl(2 \int_0^\infty \sqrt{\frac{3}{4}}(1 + w)^{-5/4} dw\bigr)^2 = (4\sqrt{3})^2 = 48$, so $M_{1/2}(U) + \frac{1}{50} M_{1/2}(W) = \frac{74}{25} = 2.96$, while Certification~6 in Section~\ref{sec:verify} proves $M_{1/2}(U + \frac{1}{50} W) > 3.164$.
+\end{proof}
+
+\section{Complementary Positive Theorems}
+
+\subsection{Proof of Theorem~\ref{thm:quasinorm}: Universal \texorpdfstring{$\kappa$}{kappa}-Concave Quasi-Norm Bound}
+
+\begin{lemma}[Sharp One-Dimensional R\'enyi Entropy Comparison for $\kappa$-Concave Laws]\label{lem:1d-comp}
+Let $\kappa \in (-\infty, 0)$, and let $Y$ be a real-valued symmetric $\kappa$-concave random variable with probability density $g$ on $\R$. Then for every $p \in [1, \infty]$,
+\begin{equation}\label{eq:1d-comp}
+M_\infty(Y) \le M_p(Y) \le K(p, \kappa)\, M_\infty(Y),
+\end{equation}
+where $K(p, \kappa)$ is given by~\eqref{eq:K-const}, with equality attained by the symmetric Pareto density $g_{\beta_1}(x) = \frac{\beta_1 - 1}{2}(1 + |x|)^{-\beta_1}$, $\beta_1 = 1 - 1/\kappa > 1$.
+\end{lemma}
+
+\begin{proof}
+The lower bound $M_\infty(Y) \le M_p(Y)$ is immediate from $\int g^p \le \|g\|_\infty^{p-1} \int g = \|g\|_\infty^{p-1}$ (for $p > 1$) and $-\int g \log g \ge -\log \|g\|_\infty$ (for $p = 1$).
+For the upper bound, by Borell's characterization~\eqref{eq:borell-s} in dimension $1$, $g$ is $s_1$-concave with $s_1 = \kappa/(1 - \kappa) \in (-1, 0)$, i.e.\ $\beta_1 := -1/s_1 = 1 - 1/\kappa > 1$, so $g$ is even, continuous on the interior of its support, non-increasing on $[0, \infty)$ with maximum at $0$, and $\psi(x) := (g(x)/g(0))^{-1/\beta_1}$ is convex on $[0, \infty)$ with $\psi(0) = 1$.
+
+Since the ratio $M_p(Y)/M_\infty(Y)$ is scale-invariant, rescale $Y$ so that $g(0) = \frac{\beta_1 - 1}{2} = g_0(0)$, where $g_0(x) := \frac{\beta_1 - 1}{2}(1 + |x|)^{-\beta_1}$ has $\psi_0(x) := (g_0(x)/g_0(0))^{-1/\beta_1} = 1 + x$.
+Because $\psi$ is convex, $\psi_0$ is affine, and $\psi(0) = \psi_0(0) = 1$, the difference $\psi(x) - \psi_0(x)$ is convex on $[0, \infty)$ and vanishes at $0$.
+If $\psi(x) \equiv \psi_0(x)$ everywhere, then $g \equiv g_0$ and~\eqref{eq:1d-comp} holds with equality.
+Otherwise, since $\int_0^\infty g = \int_0^\infty g_0 = 1/2$, $\psi - \psi_0$ cannot maintain a single sign on $(0, \infty)$; by convexity, there exists a unique crossing point $x_0 \in (0, \infty)$ such that $\psi(x) \le \psi_0(x)$ (hence $g(x) \ge g_0(x)$) on $[0, x_0]$, and $\psi(x) \ge \psi_0(x)$ (hence $g(x) \le g_0(x)$) on $[x_0, \infty)$.
+
+Now let $\Phi : [0, \infty) \to \R$ be any differentiable convex function, and set $c := \Phi'(g_0(x_0))$.
+Since $g_0$ is decreasing on $[0, \infty)$ and $\Phi'$ is non-decreasing:
+\begin{itemize}
+\item for $x \in [0, x_0]$, $g(x) \ge g_0(x) \ge g_0(x_0)$, so $\Phi'(g_0(x)) \ge c$ and $\Phi'(g_0(x))(g(x) - g_0(x)) \ge c(g(x) - g_0(x))$;
+\item for $x \in [x_0, \infty)$, $g(x) \le g_0(x) \le g_0(x_0)$, so $\Phi'(g_0(x)) \le c$ and $\Phi'(g_0(x))(g(x) - g_0(x)) \ge c(g(x) - g_0(x))$.
+\end{itemize}
+By convexity of $\Phi$, $\Phi(g(x)) - \Phi(g_0(x)) \ge \Phi'(g_0(x))(g(x) - g_0(x)) \ge c(g(x) - g_0(x))$ for every $x \ge 0$.
+Integrating over $[0, \infty)$ and using $\int_0^\infty (g(x) - g_0(x))\, dx = 0$ yields
+\[
+\int_0^\infty \Phi(g(x))\, dx \ge \int_0^\infty \Phi(g_0(x))\, dx.
+\]
+Taking $\Phi(u) = u^p$ for $p \in (1, \infty)$ gives $\int_{\R} g^p \ge \int_{\R} g_0^p$, so
+\[
+\frac{M_p(Y)}{M_\infty(Y)} \le \frac{M_p(g_0)}{M_\infty(g_0)}
+= \left(\frac{p\beta_1 - 1}{\beta_1 - 1}\right)^{\frac{1}{p - 1}}
+= \bigl(p - (p - 1)\kappa\bigr)^{\frac{1}{p - 1}} = K(p, \kappa).
+\]
+Taking $\Phi(u) = u \log u$ (with $\Phi(0) = 0$) gives $-h_1(Y) \ge -h_1(g_0)$, so
+\[
+\frac{M_1(Y)}{M_\infty(Y)} \le \frac{M_1(g_0)}{M_\infty(g_0)}
+= \exp\Bigl(\frac{\beta_1}{\beta_1 - 1}\Bigr) = e^{1 - \kappa} = K(1, \kappa).
+\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quasinorm}]
+Let $u, v \in \R^d$. The random pair $(U, V) := (\langle u, X \rangle, \langle v, X \rangle)$ is an affine pushforward of the centrally symmetric $\kappa$-concave random vector $X$, and hence is centrally symmetric and $\kappa$-concave in $\R^2$ (with the same $\kappa$, by Borell's preservation of $\kappa$-concavity under linear maps~\cite{Borell1975}).
+Likewise, the one-dimensional marginals $U$, $V$, and $U + V$ are centrally symmetric and $\kappa$-concave on $\R$.
+If $U$ or $V$ is identically $0$, the inequality is trivial since $K(p, \kappa) \ge 1$.
+Otherwise, combining Lemma~\ref{lem:1d-comp} with Busemann's theorem for convex measures~\cite[Theorem~3.16]{MMX2017} ($M_\infty(U + V) \le M_\infty(U) + M_\infty(V)$) yields
+\[
+M_p(U + V) \le K(p, \kappa) M_\infty(U + V)
+\le K(p, \kappa)\bigl(M_\infty(U) + M_\infty(V)\bigr)
+\le K(p, \kappa)\bigl(M_p(U) + M_p(V)\bigr). \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:2d-convex}: Complete Resolution for 2D Symmetric Convex Bodies}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2d-convex}]
+Because $M_p^X$ is positively $1$-homogeneous and symmetric ($M_p^X(-v) = M_p^X(v)$), $M_p^X$ is a norm on $\R^2$ if and only if it is convex on $\R^2$, which holds if and only if for every linearly independent pair $(u, v) \in \R^2 \times \R^2$, the function $t \mapsto M_p(\langle u + t v, X \rangle)$ is convex near $t = 0$.
+By continuity of $p \mapsto M_p^X(v)$ on $[1, \infty]$ (for bounded compactly supported densities) and continuity of $K \mapsto M_p^{X_K}(v)$ in Hausdorff distance, it suffices to prove $\frac{d^2}{dt^2}\big|_{t=0} M_p(U + t V) \ge 0$ for every $p \in (1, \infty)$ and every origin-symmetric convex body $K \subset \R^2$ in a Hausdorff-dense class $\mathcal{C}$ of regular bodies, where $(U, V) \sim \Unif(K)$ after a linear change of coordinates aligning $u$ and $v$ with $e_1$ and $e_2$.
+
+We choose $\mathcal{C}$ to be the class of origin-symmetric convex bodies
+\[
+K = \bigl\{(x, y) \in \R^2 : x \in [-a, a],\; f_-(x) \le y \le f_+(x)\bigr\} \qquad (a > 0)
+\]
+such that $f_+$ is concave and $C^\infty$ on $(-a, a)$, $f_-(x) = -f_+(-x)$ (convex and $C^\infty$ on $(-a, a)$), $f_+(a) = f_-(a) =: y_a$, and near the endpoints $\pm a$ both $f_+$ and $f_-$ are affine with strictly distinct slopes $s_+ := f_+'(a^-) < s_- := f_-'(a^-)$ so that the half-width $r(x) := \frac{1}{2}(f_+(x) - f_-(x))$ satisfies $r(x) = \frac{s_- - s_+}{2}(a - |x|)$ for $a - \delta \le |x| \le a$ (for some $\delta > 0$).
+Every origin-symmetric convex body in $\R^2$ is a Hausdorff limit of bodies in $\mathcal{C}$: approximate $K$ by a symmetric polygon with no vertical edges (so $f_\pm$ are piecewise linear with linear tips at $\pm a$), and mollify the interior vertices strictly inside $(-a + \delta, a - \delta)$ by a symmetric smooth kernel of width smaller than $\delta/2$.
+
+Fix $K \in \mathcal{C}$ and $p \in (1, \infty)$. Observe first that an area-preserving shear $(x, y) \mapsto (x, y - \lambda x)$ with $\lambda := y_a / a$ sends $K$ to an origin-symmetric convex body $\widetilde K \in \mathcal{C}$ satisfying $\tilde f_+(\pm a) = \tilde f_-(\pm a) = 0$, while replacing $(U, V)$ by $(U, \widetilde V) = (U, V - \lambda U)$.
+Because $F(w_1, w_2) := M_p(w_1 U + w_2 V)$ is positively $1$-homogeneous, $\phi(t) := F(1, t)$ and $\tilde\phi(s) := F(1 - s\lambda, s) = (1 - s\lambda)\phi(s/(1 - s\lambda))$ satisfy $\tilde\phi''(0) = \phi''(0)$ identically.
+Hence we may assume without loss of generality that $f_+(\pm a) = f_-(\pm a) = 0$.
+
+Write $m(x) := \frac{1}{2}(f_+(x) + f_-(x))$ (odd, with $m(\pm a) = 0$) and $r(x) := \frac{1}{2}(f_+(x) - f_-(x))$ (even and concave, with $r > 0$ on $(-a, a)$ and $r(\pm a) = 0$).
+Because $f_+ = m + r$ is concave and $f_- = m - r$ is convex on $(-a, a)$, we have $m'' + r'' \le 0$ and $m'' - r'' \ge 0$, hence $|m''(x)| \le -r''(x)$ on $(-a, a)$.
+Since $r$ is even, $r'(0) = 0$, and integrating $|m''| \le -r''$ from $0$ to $x$ gives the pointwise domination
+\begin{equation}\label{eq:m-dom-r}
+\bigl|m'(x) - m'(0)\bigr| \le |r'(x)| \qquad \forall\, x \in (-a, a).
+\end{equation}
+
+Let $g_t$ be the density of $U + t V$. At $t = 0$, $g_0(x) = \frac{2}{|K|} r(x)$ on $[-a, a]$, and conditional on $U = x$, $V \sim \Unif[m(x) - r(x), m(x) + r(x)]$ has mean $m(x)$ and variance $\sigma^2(x) := \frac{1}{3} r(x)^2$.
+Let $L := \sup_{x \in (-a, a)} \max(|f_+'(x)|, |f_-'(x)|) < \infty$. For $|t| < \varepsilon := (2L + 2)^{-1}$, the maps $x \mapsto x + t f_\pm(x)$ are $C^\infty$ strictly increasing diffeomorphisms of $[-a, a]$ onto $[-a, a]$ fixing $\pm a$, with $C^\infty$ inverses $x_\pm(t, z)$ satisfying $x_\pm(t, z) + t f_\pm(x_\pm(t, z)) = z$.
+Since $(x, y) \mapsto (x + t y, y)$ has unit Jacobian, $g_t$ has fixed support $[-a, a]$ and is given pointwise by
+\[
+g_t(z) = \frac{1}{|K|}\bigl(f_+(x_+(t, z)) - f_-(x_-(t, z))\bigr), \qquad z \in [-a, a].
+\]
+On the linear tip neighborhood $a - \delta/2 \le |z| \le a$, $x_\pm(t, z)$ is affine in $z$ and $g_t(z) = c(t)(a - |z|)$ with $c(t) = \frac{s_- - s_+}{|K|(1 + t s_+)(1 + t s_-)} > 0$ smooth on $(-\varepsilon, \varepsilon)$.
+Consequently, $g_t(z)$, $\partial_t g_t(z)$, and $\partial_t^2 g_t(z)$ are all $C^\infty$ on $(-\varepsilon, \varepsilon) \times (-a, a)$ and satisfy $|g_t(z)| + |\partial_t g_t(z)| + |\partial_t^2 g_t(z)| \le C (a - |z|)$ uniformly for $|t| \le \varepsilon/2$.
+Because $p > 1$, both $g_t^{p - 1} \partial_t^2 g_t$ and $g_t^{p - 2} (\partial_t g_t)^2$ are uniformly $O((a - |z|)^p)$ and bounded on $[-a, a]$, justifying differentiation under the integral sign of $I_p(t) := \int_{-a}^{a} g_t(z)^p dz$ by dominated convergence.
+Differentiating $x_\pm(t, z) + t f_\pm(x_\pm(t, z)) = z$ twice at $t = 0$ yields $\partial_t x_\pm(0, z) = -f_\pm(z)$ and $\partial_t^2 x_\pm(0, z) = 2 f_\pm'(z) f_\pm(z)$, whence
+\[
+\partial_t g_t(z)\big|_{t = 0} = -\frac{1}{2|K|}\bigl(f_+^2 - f_-^2\bigr)'(z) = -(m g_0)'(z),
+\]
+and
+\[
+\partial_t^2 g_t(z)\big|_{t = 0} = \frac{1}{3|K|}\bigl(f_+^3 - f_-^3\bigr)''(z) = \bigl((m^2 + \sigma^2) g_0\bigr)''(z)
+\]
+pointwise on $(-a, a)$, using $f_+^3 - f_-^3 = (f_+ - f_-)(3 m^2 + r^2) = 3 |K| (m^2 + \sigma^2) g_0$.
+Thus
+\[
+I_p'(0) = -p \int_{-a}^{a} g_0^{p - 1} (m g_0)' dx
+= p(p - 1) \int_{-a}^{a} g_0^{p - 1} g_0' m \, dx
+= -(p - 1) \int_{-a}^{a} g_0^p m' dx,
+\]
+and
+\[
+I_p''(0) = p \int_{-a}^{a} g_0^{p - 1} \bigl((m^2 + \sigma^2) g_0\bigr)'' dx
++ p(p - 1) \int_{-a}^{a} g_0^{p - 2} \bigl((m g_0)'\bigr)^2 dx.
+\]
+Integrating the first term by parts twice (all boundary terms vanish as $O((a - |x|)^p)$ at $\pm a$ for $p > 1$, since $m(\pm a) = 0$ and $r(\pm a) = 0$):
+\[
+p \int_{-a}^{a} g_0^{p - 1} \bigl((m^2 + \sigma^2) g_0\bigr)'' dx
+= p(p - 1) \int_{-a}^{a} g_0^{p - 2} \bigl[(p - 2)(g_0')^2 + g_0 g_0''\bigr](m^2 + \sigma^2)\, dx.
+\]
+Expanding $((m g_0)')^2 = (m')^2 g_0^2 + 2 m m' g_0 g_0' + m^2 (g_0')^2$ and grouping the $m$-terms using $(g_0^p)'' = p g_0^{p - 2}[(p - 1)(g_0')^2 + g_0 g_0'']$ gives
+\[
+\int_{-a}^{a} \Bigl[(p - 1)(g_0^p)'' m^2 + 2 p(p - 1) g_0^{p - 1} g_0' m m' + p(p - 1) g_0^p (m')^2\Bigr] dx.
+\]
+Integrating the first term once by parts gives $(p - 1) \int (g_0^p)'' m^2 = -(p - 1) \int (g_0^p)' (2 m m') = -2 p(p - 1) \int g_0^{p - 1} g_0' m m'$, canceling the cross-term identically!
+For the $\sigma^2$-term, integrating $g_0^{p - 1} g_0'' \sigma^2$ once by parts gives
+\[
+\int_{-a}^{a} g_0^{p - 2} \bigl[(p - 2)(g_0')^2 + g_0 g_0''\bigr] \sigma^2 dx
+= -\int_{-a}^{a} g_0^{p - 2} \bigl[(g_0')^2 \sigma^2 + g_0 g_0' (\sigma^2)'\bigr] dx.
+\]
+Substituting $I_p'(0)$ and $I_p''(0)$ into $\frac{M_p''(0)}{M_p(0)} = -\frac{1}{p - 1}\frac{I_p''(0)}{I_p(0)} + \frac{p}{(p - 1)^2} \bigl(\frac{I_p'(0)}{I_p(0)}\bigr)^2$ yields the exact curvature identity
+\begin{equation}\label{eq:exact-curv}
+\frac{M_p''(0)}{p\, M_p(0)}
+= \frac{\int_{-a}^{a} g_0^{p - 2}\bigl[(g_0')^2 \sigma^2 + g_0 g_0' (\sigma^2)'\bigr] dx}{\int_{-a}^{a} g_0^p dx}
+- \Var_{g^{(p)}}\!\bigl(m'(U)\bigr),
+\end{equation}
+where $g^{(p)}(x) := g_0(x)^p / \int_{-a}^{a} g_0^p$ is the $p$-escort density.
+Now substitute $g_0 = \frac{2}{|K|} r$, $\sigma^2 = \frac{1}{3} r^2$, and $(\sigma^2)' = \frac{2}{3} r r'$:
+\[
+(g_0')^2 \sigma^2 + g_0 g_0' (\sigma^2)'
+= \Bigl(\frac{1}{3} + \frac{2}{3}\Bigr) \frac{4}{|K|^2} r^2 (r')^2
+= g_0^2 (r')^2,
+\]
+independently of $p$! Inserting this into~\eqref{eq:exact-curv} and invoking~\eqref{eq:m-dom-r} gives
+\[
+\frac{M_p''(0)}{p\, M_p(0)}
+= \E_{g^{(p)}}\!\bigl[(r'(U))^2\bigr] - \Var_{g^{(p)}}\!\bigl(m'(U)\bigr)
+\ge \E_{g^{(p)}}\!\bigl[(r'(U))^2 - (m'(U) - m'(0))^2\bigr] \ge 0.
+\]
+Hence $M_p^X$ is convex and defines a norm on $\R^2$ for all $K \in \mathcal{C}$ and all $p \in (1, \infty)$, and by continuity for every origin-symmetric convex body $K \subset \R^2$ and every $p \in [1, \infty]$.
+\end{proof}
+
+\section{Certified Zero-Float, High-Precision, and Lean~4 Verification}\label{sec:verify}
+
+All quantitative certificates, rational threshold bounds, and algebraic cores of Theorems~\ref{thm:main-refutation} through~\ref{thm:2d-convex} are verified across four independent layers in the accompanying MIT-licensed repository:
+\begin{center}
+\url{https://github.com/lluiseriksson/mmx-renyi-entropy-norm-resolution}
+\end{center}
+
+\begin{enumerate}
+\item \textbf{Zero-float exact-$\Q$ interval arithmetic (\texttt{verify/verify\_zero\_float.py}).}
+Enforces strict AST $(0, 0, 0)$ discipline (zero floating-point literals, zero \texttt{float()} calls, zero imports of \texttt{math}, \texttt{numpy}, \texttt{scipy}, \texttt{mpmath}, or \texttt{decimal}), using only \texttt{fractions.Fraction}.
+All logarithms use range reduction $x = 2^m r$ with $r \in [3/4, 3/2]$ so $|y| = |(r - 1)/(r + 1)| \le 1/5 < 1$, asserting $|y| < 1$ and bounding the tail of $\operatorname{atanh}(y) = \sum_{k=0}^{N-1} y^{2k+1}/(2k+1) + R_N$ rigorously by $0 \le R_N \le |y|^{2N+1}/((2N + 1)(1 - y^2))$.
+All exponentials halve $|x|$ until $|y| \le 1/2 < 1$ and bound the Taylor remainder by $|y|^N / (N!(1 - |y|/(N + 1)))$.
+All square and eighth roots are certified via exact integer squaring ($k^2 q \le p D^2 < (k + 1)^2 q$).
+The seven executed certifications match every inequality documented in the paper:
+\begin{itemize}
+\item \emph{Cert~1 ($\kappa = -\infty, p = 2, c = 1/20$):} certifies $\mathcal{M}_{2, 1}(1/20) \in [2.383191, 2.383192] > 23/10$, excess ratio $> 1.0361$.
+\item \emph{Cert~2 ($p = 2$ cubic threshold):} certifies $P(67196/10^5) > 0 > P(67197/10^5)$ and $R_2(4/5) = 275/168 > 1$.
+\item \emph{Cert~3 (pure-$\Q$ witness at $\kappa = -2, p = 2$):} certifies the exact rational deficit~\eqref{eq:exact-q-deficit} exceeding $0.00166$ at $t_1 = 2/99$, $t_2 = 1/24$, and $\lambda = 16/33$.
+\item \emph{Cert~4 (Shannon $p = 1, \kappa = -1, t = 1/50$):} using the $O(h^2)$ Jensen-secant concavity enclosure on dyadic graded meshes over $[0, 80]$ plus the analytic tail bound $\frac{t^2}{u_0^2}(3\log u_0 + \frac{3}{2} - \log(2t^2))$ at $u_0 = 79$, certifies $2\mathcal{M}_{1, 2}(1/50) - 2 - \mathcal{M}_{1, 2}(1/25) \in [6.29, 6.63] \times 10^{-4} > 0$.
+\item \emph{Cert~5 (finite-variance Shannon $p = 1, \kappa = -8/9, t = 1/100$):} using the Jensen-secant enclosure on $[0, 100]$ plus the analytic tail bound $\frac{17 t^2}{16 u_0^2}(3\log u_0 + \frac{3}{2} - \log(\frac{17}{8} t^2))$ at $u_0 = 99$, certifies~\eqref{eq:fv-shannon} in $[2.31, 2.97] \times 10^{-5} > 0$.
+\item \emph{Cert~6 (sub-Shannon $p = 1/2, \kappa = -2, t = 1/50$):} dropping the non-negative tail $[2000, \infty)$ certifies $\mathcal{M}_{1/2, 3/2}(1/50) > 3.16411 > 74/25 = 2.96$.
+\item \emph{Cert~7 (dimensional reduction and Theorem~\ref{thm:quasinorm}):} verifies Borell's identity~\eqref{eq:borell-s} for $d = 2, \dots, 20$ and exact Theorem~\ref{thm:quasinorm} constants.
+\end{itemize}
+
+\item \textbf{50-digit arithmetic (\texttt{verify/hp\_check.py}).}
+Independently confirms~\eqref{eq:closed-form-neg-inf} and~\eqref{eq:pure-rational-neg2} to $< 10^{-40}$, verifies~\eqref{eq:deficit-p-gt-1} across $p \in \{3/2, 2, 3, 5\}$, verifies~\eqref{eq:fv-shannon} and~\eqref{eq:quasinorm-bound}, and validates Theorem~\ref{thm:2d-convex} on a skewed symmetric hexagon across $p \in \{1, 3/2, 2, 3, 5\}$.
+
+\item \textbf{Adversarial test suite (\texttt{tests/test\_adversarial.py}).}
+Runs under \texttt{pytest -W error}, enforcing AST $(0, 0, 0)$, domain guards ($|y| < 1$ and $x > 0$), and negative controls confirming that no violation occurs for log-concave Laplace mixtures ($\kappa = 0$), at $p = \infty$ (exact Busemann equality~\eqref{eq:busemann-eq}), or under sign perturbations of~\eqref{eq:closed-form-neg-inf}.
+
+\item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/MMXRefutation.lean}).}
+Compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (verified by \texttt{lean/AuditAxioms.lean}). Formalizes the dimension-independent Borell reduction, the pure-rational $\kappa = -2, p = 2$ refutation~\eqref{eq:exact-q-deficit}, the $\log(41) > 371355/100000$ partial sum and closed-form $\kappa = -\infty, p = 2$ refutation, the $p = 2$ cubic monotonicity and bracket, exact Busemann equality~\eqref{eq:busemann-eq}, the midpoint-secant deficit identity, the Theorem~\ref{thm:quasinorm} quasi-norm transfer, and the discrete weighted variance core of Theorem~\ref{thm:2d-convex}.
+\end{enumerate}
+
+\section{Discussion and Remaining Open Frontier}
+
+Our results resolve Conjecture~3.22 of~\cite{MMX2017} negatively in every dimension $d \ge 2$ and every finite R\'enyi order $p \in [1, \infty)$ across the negative-concavity range $\kappa \in [-\infty, -1)$ (and down to $\kappa = -8/9$ for Shannon entropy $p = 1$, and at every $\kappa < 0$ for sub-Shannon orders $p \in (0, 1)$).
+Together with Busemann's theorem at $p = \infty$~\cite{MMX2017}, Li's verification at $p = 0$ and $(p, \kappa) = (2, 0)$, our universal quasi-norm bound (Theorem~\ref{thm:quasinorm}), and our complete resolution at the 2D convex-body endpoint $\kappa = 1/2$ (Theorem~\ref{thm:2d-convex}), two sharp open questions remain for future work:
+(1) For each fixed $p \in [1, \infty)$, determine the exact critical concavity threshold $\kappa_{\mathrm{crit}}(p) \in [-1, 0]$ separating norm validity from failure among all symmetric $\kappa$-concave random vectors in $\R^2$ (our work proves $\kappa_{\mathrm{crit}}(p) \ge -1$ for all $p \in [1, \infty)$ and $\kappa_{\mathrm{crit}}(1) > -8/9$);
+(2) Settle the remaining log-concave case $\kappa = 0$ for general $p \in [1, \infty) \setminus \{2\}$, including the original Ball-Nayar-Tkocz conjecture at $p = 1$~\cite{BNT2016}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BNT2016}
+K.~Ball, P.~Nayar, and T.~Tkocz,
+\emph{A reverse entropy power inequality for log-concave random vectors},
+Studia Mathematica \textbf{235} (2016), no.~1, 17--30.
+\href{https://doi.org/10.4064/sm8418-6-2016}{doi:10.4064/sm8418-6-2016}.
+
+\bibitem{Bobkov2010}
+S.~G.~Bobkov,
+\emph{Convex bodies and norms associated to convex measures},
+Probability Theory and Related Fields \textbf{147} (2010), 303--332.
+\href{https://doi.org/10.1007/s00440-009-0209-7}{doi:10.1007/s00440-009-0209-7}.
+
+\bibitem{Borell1975}
+C.~Borell,
+\emph{Convex set functions in $d$-space},
+Periodica Mathematica Hungarica \textbf{6} (1975), no.~2, 111--136.
+\href{https://doi.org/10.1007/BF02018814}{doi:10.1007/BF02018814}.
+
+\bibitem{Busemann1949}
+H.~Busemann,
+\emph{A theorem on convex bodies of the Brunn-Minkowski type},
+Proceedings of the National Academy of Sciences of the United States of America \textbf{35} (1949), no.~1, 27--31.
+\href{https://doi.org/10.1073/pnas.35.1.27}{doi:10.1073/pnas.35.1.27}.
+
+\bibitem{FMW2016}
+M.~Fradelizi, M.~Madiman, and L.~Wang,
+\emph{Optimal concentration of information content for log-concave densities},
+in \emph{High Dimensional Probability VII: The Carg\`ese Volume}, Progress in Probability, vol.~71, Birkh\"auser, Cham, 2016, pp.~45--60.
+\href{https://doi.org/10.1007/978-3-319-40519-3_3}{doi:10.1007/978-3-319-40519-3\_3}.
+
+\bibitem{MMX2017}
+M.~Madiman, J.~Melbourne, and P.~Xu,
+\emph{Forward and reverse entropy power inequalities in convex geometry},
+in \emph{Convexity and Concentration}, The IMA Volumes in Mathematics and its Applications, vol.~161, Springer, New York, 2017, pp.~427--485 (arXiv:1604.04225).
+\href{https://doi.org/10.1007/978-1-4939-7005-6_14}{doi:10.1007/978-1-4939-7005-6\_14}.
+
+\end{thebibliography}
+
+\end{document}
